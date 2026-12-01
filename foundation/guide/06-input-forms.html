@@ -59,8 +59,10 @@
 	</section>
 	<section class="box">
 		<h2>Support</h2>
-		<p><a href="https://github.com/open4dshell/Foundation-Product-Sales/issues">Issues</a>
-		in Foundation Product Sales (beta testers).</p>
+		<p>Report problems in the
+		<a href="https://github.com/open4dshell/Foundation-Shell/issues">Issues</a>
+		of the Foundation repository; questions and discussion on the
+		<a href="https://discuss.4d.com">4D forum</a>.</p>
 		<p>Email: see <a href="#contact">contact</a>.</p>
 	</section>
 </aside>
@@ -220,50 +222,116 @@ Fnd_IO_InputFormMethod</code></pre>
 <p><strong>Call the wrapper, never <code>Fnd_IO_DisplayRecord</code> directly.</strong> <code>Fnd_IO_DisplayRecord</code> unloads the related record on return, so a direct call leaves the field <strong>blank the moment the user clicks it</strong>: the parent window opens correctly and the field empties behind it. The wrapper (in <code>Toolkit/</code>) is <code>RELATE ONE</code>, display, <code>RELATE ONE</code> again, and exists because the two statements are only correct together.</p>
 <p><strong>One click or two buttons.</strong> A field carrying the method is enough where the parent is set elsewhere and only ever looked at. Where the user must also <em>change</em> or <em>create</em> the parent, the field carries no method and <strong>Display</strong> and <strong>Choose</strong> buttons sit beside it: one handler cannot serve three intentions. FPS's <code>Invoices</code> form shows the full set as View, Clear, Select and New Contact buttons, with <code>SelectContact</code> as the chooser form. The chooser is the host's own: the Toolkit supplies no generic one. Where nothing yet needs changing the parent, build the one-click field and leave choosing out.</p>
 <p><strong>Read-only fields must not look alike.</strong> Inert (<code>ID</code>, a total): <code>sunken</code>, stroke <code>#696969</code>, fill transparent. Clickable (a parent field with no buttons): <code>raised</code>, stroke <code>#000000</code>. Raised is a button affordance, so <strong>raised only where the object has a method.</strong></p>
-<h2 id="5-navigating-down-child-listboxes-on-tabs">5. Navigating down: child listboxes on tabs</h2>
-<p>More than one child table goes behind a <strong>tab control on page 0</strong>. Page 0 objects appear on every page, so the record's own fields stay visible while the tabs change the child list; a fourth child needs no redesign. The listbox and its tab control both take <code>sizingX: grow</code>, <code>sizingY: grow</code>, or the listbox leaves a gap on resize.</p>
-<p><strong>A tab control does something only if it is told to.</strong> A click changes the tab's own value and nothing else, with no error, unless one of these is set:</p>
-<ul>
-<li><strong>One listbox per page</strong> (the pattern this chapter shows): the tab has <code>&quot;action&quot;: &quot;gotoPage&quot;</code>, and each child's listbox is on its own page from page 1. Tab <em>n</em> shows page <em>n</em>, so the labels follow the page order.</li>
-<li><strong>One listbox, refilled</strong>: the tab has a method of its own, with <code>&quot;events&quot;: [&quot;onClick&quot;]</code>, that empties the single listbox and loads the chosen child into it. Fewer objects and no pages to keep in step; the method does the work the pages do in the first pattern.</li>
-</ul>
-<p>For the first pattern:</p>
-<pre><code>&quot;Invoices-Tabs&quot;: {
-	&quot;type&quot;: &quot;tab&quot;,
-	&quot;left&quot;: 20, &quot;top&quot;: 200, &quot;width&quot;: 560, &quot;height&quot;: 250,
-	&quot;sizingX&quot;: &quot;grow&quot;, &quot;sizingY&quot;: &quot;grow&quot;,
-	&quot;action&quot;: &quot;gotoPage&quot;,
-	&quot;labels&quot;: [&quot;Line items&quot;, &quot;Payments&quot;]
-}</code></pre>
-<p>(<code>Payments</code> stands for a second child table; FPS has only one.) Anything that draws a chosen page directly, such as the Form editor, shows every page correctly whether or not the tab works; only clicking the tab in the open form tests it.</p>
+<h2 id="5-navigating-down-child-lists">5. Navigating down: child lists</h2>
+<p>A list of the record's children (an Invoice's line items, an Employee's assignments) is an <strong>included list</strong>: a list Foundation shows on the input form, fills, and keeps filled as the navigation moves from record to record.</p>
+<p><strong>Included lists need the DIALOG route.</strong> Turn it on for the table, or for the whole database, in <code>Fnd_Hook_Shell_Startup</code>:</p>
+<pre><code>Fnd_IO_UseDialog(True)</code></pre>
+<h3 id="placing-it">Placing it</h3>
+<p>An included list is a <strong>subform container</strong> on the input form. In the form editor:</p>
+<ol>
+<li>Draw a subform container where the list goes.</li>
+<li>Name it. The object name is the <strong>list name</strong>, which every Fnd_Incl call takes first, so make it say what it lists: <code>Invoices-LineItems</code>.</li>
+<li>Pick <strong>Fnd_Incl_List</strong> as its detail form. Foundation publishes it.</li>
+<li>Set its expression type to <strong>Object</strong>, and leave its expression empty: Fnd_Incl gives it one.</li>
+</ol>
+<p>That is all the form carries. The listbox, its columns, its buttons and its filter are inside the subform. In the form editor the container shows Foundation's cover for it, not its contents. Set the container's resizing as you want the list to grow with the window; the list fills the container.</p>
+<h3 id="attaching-it">Attaching it</h3>
+<p>At <code>On Load</code>, name the relation from the form's table to the children and the columns to show:</p>
+<pre><code>If (Form event code=On Load)
+	Fnd_Incl_Attach(&quot;Invoices-LineItems&quot;; &quot;lineItem&quot;; New collection(&quot;product.ProductName&quot;; &quot;Quantity&quot;; &quot;Price&quot;); New object(&quot;orderBy&quot;; &quot;product.ProductName asc&quot;))
+End if
+
+Fnd_IO_InputFormMethod</code></pre>
+<p>The relation path is the one-to-many name from the structure (<code>name_1toN</code>), and may cross more than one relation: <code>&quot;invoice.lineItem&quot;</code>. A column is a field pointer, an attribute path from the child, which may cross a relation (<code>&quot;product.ProductName&quot;</code>), or an object with <code>Fnd_Out_AddField</code>'s <code>fo_*</code> properties. Columns can also be added one by one after <code>Fnd_Incl_Attach</code>:</p>
+<pre><code>Fnd_Incl_AddColumn(&quot;Invoices-LineItems&quot;; -&gt;[LineItems]Quantity; 70)
+Fnd_Incl_AddColumn(&quot;Invoices-LineItems&quot;; &quot;product.ProductName&quot;; 220; &quot;Product&quot;)</code></pre>
+<p><code>On Load</code> runs for every record the navigation shows. Attaching again only reloads the list: the user's column widths, column order and sort carry to the next record. They are also saved on the user's machine, per form, list and relation, and come back in the next session. The last column always reaches the list's right edge.</p>
+<p>Click a header to sort; click it again to reverse.</p>
+<p>The options, all optional:</p>
 <div class="table-wrap">
 <table class="provenance">
-<thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
+<thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
-<tr><td><code>listboxType</code></td><td><code>collection</code></td></tr>
-<tr><td><code>headerHeight</code></td><td><code>1em</code></td></tr>
-<tr><td><code>scrollbarHorizontal</code> / <code>scrollbarVertical</code></td><td><code>automatic</code></td></tr>
-<tr><td><code>alternateFill</code></td><td><code>#EDF3FE</code></td></tr>
-<tr><td><code>horizontalLineStroke</code> / <code>verticalLineStroke</code></td><td><code>transparent</code></td></tr>
-<tr><td>column width</td><td>70, 120, 170, 220…: steps of 50 chosen to fit the data, never odd widths like 121</td></tr>
-<tr><td><strong><code>enterable</code></strong></td><td><strong><code>false</code> on every column</strong></td></tr>
-<tr><td><code>textAlign</code></td><td><code>center</code> on number and Boolean columns, header included; <code>left</code> on text and dates</td></tr>
-<tr><td><code>dataSourceTypeHint</code></td><td><code>text</code>, <code>number</code>, <code>date</code> or <code>boolean</code> to match the field (section 3 has the formats)</td></tr>
+<tr><td><code>orderBy</code></td><td>Text</td><td>ORDA order string for the first sort; header clicks take over</td></tr>
+<tr><td><code>open</code></td><td>Text</td><td>How rows open (below)</td></tr>
+<tr><td><code>buttons</code></td><td>Text</td><td>The buttons to show under the list, any of <code>&quot;add edit delete&quot;</code></td></tr>
+<tr><td><code>onCellChange</code></td><td>Text</td><td>Host method called before a changed cell is saved</td></tr>
+<tr><td><code>onAddRow</code></td><td>Text</td><td>Host method called with a new row before its first save</td></tr>
+<tr><td><code>onDeleteRow</code></td><td>Text</td><td>Host method called with a row before it is deleted</td></tr>
+<tr><td><code>onSaveError</code></td><td>Text</td><td>Host method called when a save, an add or a delete fails</td></tr>
 </tbody>
 </table>
 </div>
-<p>Columns traverse the wired relations and show what the user reads: <code>This.product.ProductName</code>, not <code>This.Product_ID</code>. Where a column needs composing, put an <code>exposed Function</code> on the entity class and bind <code>This.lineText()</code>; never assemble the string in the form and never parse one back. Show every field of the child except its own key and the foreign key to this form's table, with each other foreign key replaced by the related record's display field.</p>
-<p><strong>Names.</strong> Every object name in a form must be unique, and 4D counts list box columns and headers as objects too. Name the tab <code>&lt;Table&gt;-Tabs</code>, each listbox <code>&lt;ChildTable&gt;-List</code>, each column <code>&lt;ChildTable&gt;-&lt;field or relation&gt;</code> (<code>LineItems-product</code>) and each header <code>Header-&lt;column name&gt;</code>. Prefixing the child table keeps two lists that both show a project from colliding.</p>
-<p>Header sorting is safe to leave on: a list box bound to an entity selection writes the sorted selection back to its <code>dataSource</code> property, so the position the double-click handler reads still matches the selection it uses.</p>
-<p><strong>Non-enterable is not cosmetic.</strong> A listbox bound to an entity selection writes through: an enterable <code>This.product.ProductName</code> would rename a Product from the Invoices form.</p>
-<p>Bind <code>currentItemSource</code>, <code>currentItemPositionSource</code> and <code>selectedItemsSource</code> to the process-object properties of section 2; the double-click handler needs the position. The listbox takes <code>&quot;events&quot;: [&quot;onDoubleClick&quot;]</code> and a <code>method</code> path, so its method runs on that event alone and needs no event test. The position counts from 1 and is 0 when no row is selected, as after a double-click below the last row:</p>
-<pre><code>If (FPS.lineItemsCurrItemPos&gt;0)
-	USE ENTITY SELECTION(FPS.lineItemsSelection)
-	GOTO SELECTED RECORD([LineItems]; FPS.lineItemsCurrItemPos)
-	Fnd_IO_DisplayRecord(-&gt;[LineItems])
+<p>Each callback is a host method shared with components, declared <code>#DECLARE($info_o : Object)-&gt;$go_b : Boolean</code>.</p>
+<h3 id="tabs">Tabs</h3>
+<p>More than one child goes behind a tab control on page 0, in one of two ways:</p>
+<ul>
+<li><strong>One container per page</strong>: the tab has <code>&quot;action&quot;: &quot;gotoPage&quot;</code>, each list is on its own page, and each is attached at <code>On Load</code>. A list on a page not shown yet is filled when its page is first shown.</li>
+<li><strong>One container, re-targeted</strong>: the tab has a method of its own that attaches the same list to another relation path, with that relation's columns. Re-targeting rebuilds the columns.</li>
+</ul>
+<p>Under the DIALOG route a <code>gotoPage</code> tab starts on page 1 again for each record. To keep the page across Next and Previous, turn on <code>Fnd_IO_KeepPage</code>, for the database, a table or one form, as <code>Fnd_IO_UseDialog</code> is.</p>
+<h3 id="keeping-current">Keeping current</h3>
+<p>Foundation reloads every included list when the input window comes to the front, keeping the highlighted rows and the sort. After changing children from code, call <code>Fnd_Incl_Update</code> (one list, or every list on the form).</p>
+<h3 id="a-list-of-the-forms-own-table">A list of the form's own table</h3>
+<p>A relation path that leads back to the form's table (a self-join) gives a read-only list whose rows never open: one of them may be the record being edited.</p>
+<h3 id="opening-a-row">Opening a row</h3>
+<p>A double-click, or the Edit button (<code>&quot;buttons&quot;; &quot;edit&quot;</code>), opens the row in the child table's input form; <code>Fnd_Incl_EditRow</code> does the same from code. Next and Previous there page through the list's rows. The <code>open</code> option says how:</p>
+<ul>
+<li><code>&quot;process&quot;</code>: in a window and process of its own;</li>
+<li><code>&quot;modal&quot;</code>: in a modal window in front, in this process, so what it saves joins this record's transaction;</li>
+<li><code>&quot;none&quot;</code>: rows do not open.</li>
+</ul>
+<p>Unset, rows open modally while the process is in a transaction, and in their own process otherwise. A child table with no input form, or a list of the form's own table, never opens rows. Edit is greyed while nothing is highlighted, or when rows cannot open.</p>
+<h3 id="filtering">Filtering</h3>
+<p>Alt-click (Option-click) a column's header: a small panel appears over the header, with an operator and a value, and the list narrows as you type.</p>
+<ul>
+<li>Text: contains, starts with, is, is not.</li>
+<li>Numbers: <code>=</code>, <code>≠</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>.</li>
+<li>Dates: is, is before, is after, is not.</li>
+<li>Booleans: is True, is False.</li>
+</ul>
+<p>A time, picture or formula column has no filter. The ✕, or another Alt-click on the same header, clears the filter; an Alt-click on another header moves it. The filter holds while the list reloads, and is cleared on another record or another page.</p>
+<h3 id="typing-into-the-list">Typing into the list</h3>
+<p>A column is typed into when it is declared enterable: the seventh parameter of <code>Fnd_Incl_AddColumn</code>, or <code>fo_enterable</code> in an <code>fo_*</code> object. Only the children's own attributes can be: a column across a relation, or a formula, is read-only. Click a highlighted row's cell to type; a double-click still opens the row.</p>
+<p>A changed cell is saved as soon as it is left. To check or derive values first, name a host method as <code>onCellChange</code>:</p>
+<pre><code>Fnd_Incl_Attach(&quot;Invoices-LineItems&quot;; &quot;lineItem&quot;; $columns_c; New object(&quot;onCellChange&quot;; &quot;Invoice_LineChanged&quot;))</code></pre>
+<pre><code>// Invoice_LineChanged: shared with components
+#DECLARE($info_o : Object)-&gt;$go_b : Boolean
+// $info_o holds entity, attribute (the column's attribute path), oldValue and list
+$go_b:=($info_o.entity.Quantity&gt;=0)  // False puts the old value back, and nothing is saved
+If ($go_b)
+	$info_o.entity.Total:=$info_o.entity.Quantity*$info_o.entity.Price  // Saved with the cell
 End if</code></pre>
-<p>Three lines, and the two worlds meet once. <code>Fnd_IO_DisplayRecord</code> is right here: a child row has no parent display field to restore. It opens the child table's input form, so give the listbox this handler only when that table has one (section 4); otherwise list the rows with no method and no events.</p>
-<p><strong>The self-join hazard.</strong> A child listbox on the <em>same</em> table as the form gets no double-click handler: <code>USE ENTITY SELECTION</code> plus <code>GOTO SELECTED RECORD</code> would move the current record of the table the open form is bound to and discard the user's unsaved keystrokes. List the rows and leave navigation out.</p>
+<h3 id="adding-and-deleting-rows">Adding and deleting rows</h3>
+<p>The Add and Delete buttons (<code>&quot;buttons&quot;; &quot;add edit delete&quot;</code>) add and delete rows; Fnd_Incl greys them when they cannot act. <code>Fnd_Incl_AddRow</code> and <code>Fnd_Incl_DeleteRow</code> do the same from code.</p>
+<ul>
+<li><strong>Add</strong> on a list with an enterable column creates the row in place, linked to this record, at the end of the list, and puts the cursor in its first enterable cell. On a list with none, it opens a new child in its input form, in front. Alt-click (Option-click) does the other one. Add is greyed until the record has been saved once.</li>
+<li><strong>Delete</strong> asks once, then deletes the highlighted rows.</li>
+</ul>
+<p><code>onAddRow</code> gets each new row before its first save, to fill in what the table needs (its key, if the table does not assign one); <code>onDeleteRow</code> gets each row before it is deleted. Either can return False to stop. <code>onSaveError</code> gets <code>{entity; status; list}</code> when a save, an add or a delete fails; without one, an alert gives the reason. Either way the row is read again from disk.</p>
+<h3 id="the-transaction-an-enterable-list-needs">The transaction an enterable list needs</h3>
+<p>Rows typed into, added or deleted are saved at once, each on its own. For Cancel to undo them along with the record, put the visit in a transaction. Fnd_Incl never starts, validates or cancels one: the form's hooks do.</p>
+<pre><code>// Fnd_Hook_IO_InputFormMethod
+If (Current form table=(-&gt;[Invoices]))
+	Case of
+		: (Form event code=On Load)
+			START TRANSACTION
+			Form.invoiceKeep:=False
+		: (Form event code=On Unload)
+			If (Form.invoiceKeep)
+				VALIDATE TRANSACTION
+			Else
+				CANCEL TRANSACTION
+			End if
+	End case
+End if</code></pre>
+<pre><code>// Fnd_Hook_IO_InputFormButton
+If (Fnd_Gen_CurrentTable=(-&gt;[Invoices]))
+	Form.invoiceKeep:=($button_t#&quot;cancel@&quot;)  // Kept on Save, and on Next, Previous, First and Last
+End if</code></pre>
+<p>Turn on the form's <code>onUnload</code> event. Transactions nest: a row opened modally from this list (<code>open</code> &quot;modal&quot;, or unset while in a transaction) joins this one, and its own form's hooks can nest another inside it.</p>
+<h3 id="reaching-into-the-list">Reaching into the list</h3>
+<p><code>Fnd_Incl_List(&quot;Invoices-LineItems&quot;)</code> returns the list's state, from the input form or from inside the list: its rows (<code>records</code>), the highlighted rows (<code>highlighted</code>), the current row (<code>currentItem</code>), the relation path and the options. Read it; change the list through the calls above.</p>
 <h2 id="6-validation-before-saving">6. Validation before saving</h2>
 <p>Pre-save checks go in <strong><code>Fnd_Hook_IO_InputFormButton</code></strong>. The Save button belongs to the inherited form, so there is no object method of yours to hold them. The hook receives the button name in lower case (<code>&quot;save&quot;</code>, <code>&quot;cancel&quot;</code>, <code>&quot;first&quot;</code>, …) and returns <code>$allow_b</code>, already set to True above the <code>Your code</code> marker; set it to <strong>False</strong> to stop the default action. Branch on <code>Fnd_Gen_CurrentTable</code>; on failure alert, put the cursor in the offending field by the object name the <code>Table-Field</code> convention makes predictable, and set <code>$allow_b:=False</code>. By name, <code>GOTO OBJECT</code> needs the star:</p>
 <pre><code>If (($button_t=&quot;save&quot;) &amp;&amp; (Fnd_Gen_CurrentTable=(-&gt;[Contacts])) &amp;&amp; ([Contacts]LastName=&quot;&quot;))

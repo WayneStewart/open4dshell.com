@@ -67,6 +67,11 @@ ${body}
 // Sidebar boxes common to the generated pages outside the Developer Reference.
 export const newsBox = `\t<section class="box">
 \t\t<h2>News</h2>
+\t\t<p><time datetime="2026-12-01">1 Dec 2026</time>: Foundation
+\t\t6.0.0, the first full release of Foundation 6, now public: included lists
+\t\tof child records on input forms, and hooks that hold your own code are
+\t\treviewed rather than changed.
+\t\t<a href="/guide/upgrading.html#600-1-december-2026">What changed</a>.</p>
 \t\t<p><time datetime="2026-11-27">27 Nov 2026</time>: Foundation
 \t\t6.0.0-rc.1, the release candidate for 6.0.0: menu hooks need only add
 \t\ttheir commands, list counts take thousands separators, and a missing input
@@ -76,15 +81,13 @@ export const newsBox = `\t<section class="box">
 \t\t6.0.0-beta.4, the last beta: the installer now supplies the forms and
 \t\tpictures a database needs, and upgrades older Foundation tables.
 \t\t<a href="/guide/upgrading.html#600-beta4-private-beta-22-november-2026">What changed</a>.</p>
-\t\t<p><time datetime="2026-11-15">15 Nov 2026</time>: Foundation
-\t\t6.0.0-beta.3 now asks before adding anything to a database, and lists what
-\t\tit would add.
-\t\t<a href="/guide/upgrading.html#600-beta3-private-beta-15-november-2026">What changed</a>.</p>
 \t</section>`;
 
 export const supportBox = `\t<section class="box">
 \t\t<h2>Support</h2>
-\t\t<p><a href="https://github.com/open4dshell/Foundation-Product-Sales/issues">Issues</a>
-\t\tin Foundation Product Sales (beta testers).</p>
+\t\t<p>Report problems in the
+\t\t<a href="https://github.com/open4dshell/Foundation-Shell/issues">Issues</a>
+\t\tof the Foundation repository; questions and discussion on the
+\t\t<a href="https://discuss.4d.com">4D forum</a>.</p>
 \t\t<p>Email: see <a href="#contact">contact</a>.</p>
 \t</section>`;

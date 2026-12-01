@@ -56,6 +56,7 @@
 		<li><a href="/docs/file.html">Fnd_File</a></li>
 		<li><a href="/docs/find.html">Fnd_Find</a></li>
 		<li><a href="/docs/gen.html">Fnd_Gen</a></li>
+		<li><a href="/docs/incl.html">Fnd_Incl</a></li>
 		<li><a href="/docs/io.html" aria-current="page">Fnd_IO</a></li>
 		<li><a href="/docs/list.html">Fnd_List</a></li>
 		<li><a href="/docs/loc.html">Fnd_Loc</a></li>
@@ -103,6 +104,7 @@
 		<li><a href="#Fnd_IO_InputFormName">Fnd_IO_InputFormName</a></li>
 		<li><a href="#Fnd_IO_InputFormObjectMethod">Fnd_IO_InputFormObjectMethod</a></li>
 		<li><a href="#Fnd_IO_InputFormResize">Fnd_IO_InputFormResize</a></li>
+		<li><a href="#Fnd_IO_KeepPage">Fnd_IO_KeepPage</a></li>
 		<li><a href="#Fnd_IO_Localize">Fnd_IO_Localize</a></li>
 		<li><a href="#Fnd_IO_MultiWindow">Fnd_IO_MultiWindow</a></li>
 		<li><a href="#Fnd_IO_OutputFormMethod">Fnd_IO_OutputFormMethod</a></li>
@@ -120,7 +122,7 @@
 
 <h1>Fnd_IO</h1>
 
-<p>24 shared methods.</p>
+<p>25 shared methods.</p>
 
 <ul class="jump">
 <li><a href="#Fnd_IO_AddMultipleRecords">Fnd_IO_AddMultipleRecords</a></li>
@@ -138,6 +140,7 @@
 <li><a href="#Fnd_IO_InputFormName">Fnd_IO_InputFormName</a></li>
 <li><a href="#Fnd_IO_InputFormObjectMethod">Fnd_IO_InputFormObjectMethod</a></li>
 <li><a href="#Fnd_IO_InputFormResize">Fnd_IO_InputFormResize</a></li>
+<li><a href="#Fnd_IO_KeepPage">Fnd_IO_KeepPage</a></li>
 <li><a href="#Fnd_IO_Localize">Fnd_IO_Localize</a></li>
 <li><a href="#Fnd_IO_MultiWindow">Fnd_IO_MultiWindow</a></li>
 <li><a href="#Fnd_IO_OutputFormMethod">Fnd_IO_OutputFormMethod</a></li>
@@ -324,6 +327,21 @@
 <p class="syntax"><code>Fnd_IO_InputFormResize</code></p>
 <p>Called by the Fnd_IO_InputFormMethod to move the inherited buttons around.</p>
 <p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_IO_KeepPage">
+<h2><a href="#Fnd_IO_KeepPage">Fnd_IO_KeepPage</a></h2>
+<p class="syntax"><code>Fnd_IO_KeepPage ({keep?} | {-&gt;table {; keep?}} | {-&gt;table; form name {; keep?}}) --&gt; Boolean</code></p>
+<pre>Turns on, or asks about, keeping an input form's page when the user moves to another record with First, Previous, Next or Last. Off, each record opens on page 1. It applies to forms opened with DIALOG (see Fnd_IO_UseDialog), and is off until you turn it on, for the whole database, for a table or for one form. The settings hold for every process, so set them once at startup, for instance in Fnd_Hook_Shell_Startup. Fnd_IO_KeepPage(True)                    turns it on (or off) for every form Fnd_IO_KeepPage(-&gt;[Table]; True)         for every form of that table Fnd_IO_KeepPage(-&gt;[Table]; &quot;Input&quot;; True)   for that one form Fnd_IO_KeepPage(-&gt;[Table]; &quot;Input&quot;)      True if that form keeps its page Fnd_IO_KeepPage(-&gt;[Table])               the same, for the current input form name Fnd_IO_KeepPage                          the database-wide setting (False if never set) A form's own setting wins over its table's, and a table's over the database's. A nil table pointer means a project form. Form names are not case-sensitive.</pre>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>first</code></td><td>Variant</td><td>in</td><td>True or False (the database setting), or a table pointer (optional)</td></tr>
+<tr><td><code>second</code></td><td>Variant</td><td>in</td><td>True or False (the table setting), or a form name (optional)</td></tr>
+<tr><td><code>keep</code></td><td>Boolean</td><td>in</td><td>True to keep the page, False to start each record on page 1 (optional)</td></tr>
+<tr><td><code>Result</code></td><td>Boolean</td><td>out</td><td>The value set, or True if the form keeps its page</td></tr>
+</tbody>
+</table>
 </section>
 
 <section class="method" id="Fnd_IO_Localize">

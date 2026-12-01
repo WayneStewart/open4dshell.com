@@ -59,8 +59,10 @@
 	</section>
 	<section class="box">
 		<h2>Support</h2>
-		<p><a href="https://github.com/open4dshell/Foundation-Product-Sales/issues">Issues</a>
-		in Foundation Product Sales (beta testers).</p>
+		<p>Report problems in the
+		<a href="https://github.com/open4dshell/Foundation-Shell/issues">Issues</a>
+		of the Foundation repository; questions and discussion on the
+		<a href="https://discuss.4d.com">4D forum</a>.</p>
 		<p>Email: see <a href="#contact">contact</a>.</p>
 	</section>
 </aside>
@@ -96,10 +98,31 @@
 <li><strong>The five forms</strong> (<code>Fnd_Tlbr_Toolbar</code>, <code>Fnd_IO_InputForm</code>, <code>Fnd_IO_InputTemplate</code>, <code>Fnd_IO_OutputTemplate</code>, <code>Fnd_Out</code>) are copied in only when missing; a copy already in the host is never replaced. Beta.4 describes how the installer marks a form <em>superseded</em> or <em>edited</em> and how to bring a superseded one up to date. A Foundation 5 copy matches none of the versions Foundation 6 has shipped, so the installer marks it <em>edited</em> and leaves it alone; compare it with the 6.0 form by hand. (A binary host is offered no forms at all.)</li>
 <li><strong>A new release announces itself once</strong> per machine, in an interpreted host only, with Review now, Skip this release and Never ask. End users never see it.</li>
 </ul>
-<h3 id="4-typing-and-compiler-methods">4. Typing and compiler methods</h3>
+<h3 id="4-check-every-hook-host-method-and-form-yourself">4. Check every hook, host method and form yourself</h3>
+<p><strong>Do not rely on the upgrade being automatic.</strong> It may well be, but nothing in a Foundation 5 host was written with Foundation 6 in mind, so check each piece by hand.</p>
+<p>Foundation 6 lays out its hook methods differently: a header, example code, your own code between <code>//MARK:- Your code</code> and <code>//MARK:- End of your code</code>, then any code Foundation runs afterwards. Some hooks also begin with lines Foundation owns that set variables for your code, such as <code>$option_b</code>, <code>$currentTable_ptr</code> and <code>$doAction_b</code> in the Find, Sort, Query Editor and Modify Records hooks. Foundation's action after your code runs only while <code>$doAction_b</code> is True: a Foundation 5 hook that displays the dialog itself, or shows its own, can keep doing so if it sets <code>$doAction_b</code> to False.</p>
+<p>When a hook in your database holds code of your own, the installer does not change it. It lists the hook in the <strong>Review hook methods</strong> window, with your code on the left and a proposal on the right: Foundation's current template with your lines moved between the markers. A Foundation 5 hook matches none of the templates Foundation 6 knows, so the proposal is a best guess. Expect to see:</p>
+<ul>
+<li>Foundation 5's own comments carried into &quot;Your code&quot; as if you had written them.</li>
+<li>Your code run twice, or in the wrong order, where it does something Foundation now does after the markers. A Foundation 5 Find hook, for instance, usually calls <code>Fnd_Find_Display</code> itself; Foundation 6 calls it for you, after your code.</li>
+<li>Your declarations clashing with the variables Foundation's lines now set.</li>
+</ul>
+<p>There are two ways through it.</p>
+<p><strong>In the review window.</strong> Choose <strong>Update and Edit</strong> for every hook, not Update, and tidy each one in the Method Editor as it opens. Foundation backs each method up first, in the Foundation Backups folder of your database, for 30 days.</p>
+<p><strong>Side by side (recommended).</strong></p>
+<ol>
+<li>Back up or commit the database.</li>
+<li>Duplicate the whole database folder.</li>
+<li>In the copy, delete every <code>Fnd_Hook_</code> and <code>Fnd_Host_</code> method and <code>Compiler_Fnd_HookAndHost</code>. In a project database these are the matching <code>.4dm</code> files in <code>Project/Sources/Methods</code>.</li>
+<li>Open the copy, interpreted, with Foundation 6 and choose Install. It now creates every hook and host method fresh, from Foundation 6's templates.</li>
+<li>Open the original in a second copy of 4D, and line the two up side by side.</li>
+<li>Go through the hooks one at a time and move your own code into the fresh one, between its markers, then decide which copy to keep.</li>
+</ol>
+<p><strong>Forms work the same way.</strong> The five forms the installer supplies (<code>Fnd_Tlbr_Toolbar</code>, <code>Fnd_IO_InputForm</code>, <code>Fnd_IO_InputTemplate</code>, <code>Fnd_IO_OutputTemplate</code>, <code>Fnd_Out</code>) are never replaced when your database already has them, and a Foundation 5 copy is marked <em>edited</em>. In the duplicate, delete the five form folders from <code>Project/Sources/Forms</code>, open it so the installer adds Foundation 6's versions, and compare each with yours in the Form Editor.</p>
+<h3 id="5-typing-and-compiler-methods">5. Typing and compiler methods</h3>
 <p>Foundation's own <code>Compiler_Fnd_*</code> methods travel with the component. A host that named one of the retired <code>Compiler_Fnd_Data</code>, <code>Compiler_Fnd_Date</code>, <code>Compiler_Fnd_Ext</code> or <code>Compiler_Fnd_Wnd</code> entries in its own typing was declaring Foundation's variables, which it never should have; remove the entry (beta.3). The host's own hooks and host methods are typed by <code>Compiler_Fnd_HookAndHost</code>, which the installer generates; keep it together with the methods it types.</p>
 <p>Many modules have moved their state from process and interprocess variables to objects: <code>Form.*</code> for what a dialog displays, <code>Fnd.&lt;Module&gt;</code> per process and <code>Storage.Fnd.&lt;Module&gt;</code> shared. A host that read one of the old variables by name finds nothing (tables for Data and Text under the August 2026 modernisation below). The shared methods keep their names, parameters and behaviour, and the <code>Fnd_Tlbr_SetHostVars</code> and <code>Fnd_Reg_SetHostVars</code> contracts are unchanged. The input form the installer supplies no longer binds its eight buttons to variables; a form already in a host keeps its variables and works as before (beta.4).</p>
-<h3 id="5-removed-renamed-and-replaced">5. Removed, renamed and replaced</h3>
+<h3 id="6-removed-renamed-and-replaced">6. Removed, renamed and replaced</h3>
 <p>Search the host for each of these. A call to something that no longer exists stops the host compiling.</p>
 <ul>
 <li><strong>Foundation's own licensing is gone</strong> (beta.1): <code>Fnd_Gen_Reg_*</code>, <code>Fnd_Gen_RemoveActivationCode</code>, their two forms and <code>Resources/Fnd_License.xml</code>. Remove any call or menu item for them. <code>Fnd_Reg</code>, which licenses <em>your</em> application, stays.</li>
@@ -110,7 +133,7 @@
 <li><strong>German's language code is <code>DE</code>, not <code>GR</code>.</strong> Rename a host's own <code>_GR</code> lists <code>_DE</code>.</li>
 <li><strong>Interprocess and process variables</strong> of the Data, Text and Dlg modules are gone (tables in beta.1).</li>
 </ul>
-<h3 id="6-behaviour-a-host-could-notice">6. Behaviour a host could notice</h3>
+<h3 id="7-behaviour-a-host-could-notice">7. Behaviour a host could notice</h3>
 <ul>
 <li><code>Fnd_Data_FormatWebURL</code> defaults to <code>https</code>, not <code>http</code>, and <code>Fnd_Text_TextToBase64</code> no longer starts with a carriage return, so values stored by an earlier version will not match fresh output (beta.1).</li>
 <li><code>Fnd_Dlg_SetIcon</code> with any value other than the warning or stop icon resets the next alert to the Note icon (beta.1).</li>
@@ -123,19 +146,49 @@
 <li>A host that calls <code>Fnd_Find_Engine</code> with a custom search method must pass the search option as the new optional second parameter, or the method receives 0 (beta.4).</li>
 <li>In an interpreted host that uses <code>Fnd_Reg</code> without a <code>[Fnd_Reg]</code> table, Fnd_Reg now offers to create it (beta.1).</li>
 </ul>
-<h3 id="7-what-is-new">7. What is new</h3>
+<h3 id="8-what-is-new">8. What is new</h3>
 <p>Additions needing nothing from the host: the installer, the Fnd_Out search box and list fonts, <code>Fnd_Dlg_SetClickToCopy</code>, the window registry, <code>Fnd_Art_VersionHistory</code> with the tabbed About box, and the <code>cs.fnd</code> classes (<code>text</code>, <code>date</code>, <code>pswd</code>, <code>pref</code>, <code>log</code>). Beta.1 to beta.4 list each.</p>
-<h3 id="8-fnddict">8. Fnd_Dict</h3>
+<h3 id="9-fnddict">9. Fnd_Dict</h3>
 <p><code>Fnd_Dict</code> is unchanged in 6.0 and still works. New code is better served by 4D's native objects and collections, but there is no need to move existing code off it.</p>
-<h3 id="9-where-the-detail-lives">9. Where the detail lives</h3>
-<p>The sections that follow are the full record: 6.0.0-beta.4 (installer, forms, list window), beta.3 (consent, removed methods), beta.2 (windows, search box) and beta.1 (licensing, Logging, shared-surface changes, Fnd_Text and Fnd_Data). The developer guide is <code>Guide/</code>, and the reference is at <a href="https://foundation.open4dshell.com/docs/">https://foundation.open4dshell.com/docs/</a>.</p>
+<h3 id="10-where-the-detail-lives">10. Where the detail lives</h3>
+<p>The sections that follow are the full record: 6.0.0 (hook review, staged Shell hooks, included lists), rc.1, beta.4 (installer, forms, list window), beta.3 (consent, removed methods), beta.2 (windows, search box) and beta.1 (licensing, Logging, shared-surface changes, Fnd_Text and Fnd_Data). The developer guide is <code>Guide/</code>, and the reference is at <a href="https://foundation.open4dshell.com/docs/">https://foundation.open4dshell.com/docs/</a>.</p>
+<hr>
+<h2 id="600-1-december-2026">6.0.0 (1 December 2026)</h2>
+<p>The first full release of Foundation 6. What follows is what changed since rc.1. Run <code>Fnd_Shell_Installer</code> once in each host, interpreted, as before, and this time go through every hook method it lists for review. A host coming from Foundation 5 starts with &quot;From Foundation 5&quot; above.</p>
+<h3 id="breaking">Breaking</h3>
+<p>No shared method was removed or had its parameters narrowed. <code>Fnd_Menu_QueryEditor</code> gains an optional parameter (see Additive).</p>
+<h3 id="behavioural">Behavioural</h3>
+<p><strong>Hook methods holding your own code are reviewed, not changed</strong> (rc.1 offered tick boxes in the installer). A hook you never edited still takes Foundation's new version when you click Install. One that holds your code is listed in the <strong>Review hook methods</strong> window, which opens in its own process: your code on the left, and on the right Foundation's current version with your lines moved between its <code>//MARK:- Your code</code> markers. For each, choose <strong>Keep My Version</strong> (not offered again until Foundation changes that hook), <strong>Update</strong>, or <strong>Update and Edit</strong>, which writes it at once and opens it in the Method Editor. <strong>Open</strong>, or a double-click in the list, opens any of them at any stage. OK writes every Update and records every Keep My Version; Cancel writes nothing. Each method is backed up before it is written, in the Foundation Backups folder of your database, for 30 days. Where you had rewritten Foundation's own lines, the proposal holds your whole method between the markers, commented out, and only Update and Edit is offered. A hook that is missing some of Foundation's code, even if it is otherwise close to the current version, is listed too. <strong>What to check:</strong> read each proposal before accepting it, above all for a hook from an older Foundation: a line of yours may appear twice, or may now run before or after Foundation's own code.</p>
+<p><strong>The Find, Sort, Query Editor and Modify Records hooks run in stages.</strong> Each begins with lines Foundation owns that set <code>$currentTable_ptr</code>, <code>$doAction_b</code> and, except in Modify Records, <code>$option_b</code> (True if Option, or Alt on Windows, was held down when the command was chosen). Your code follows, between the markers, and then Foundation's action: its Find, Sort or Modify Records dialog, 4D's Query Editor, or 4D's own editor when <code>$option_b</code> is True. The action runs only while <code>$doAction_b</code> is True. The Navigation Palette hook is a setup hook and sets nothing: add buttons, and Foundation shows the palette. <strong>What to check:</strong> a hook that shows the dialog itself, or one of its own, must set <code>$doAction_b</code> to False, or two are shown. Option with Find now opens 4D's Query Editor; it used to reach the Query Editor hook, which read Option again and showed the Find dialog.</p>
+<p><strong>The list window's right-click menu is built by Foundation.</strong> The new <code>Fnd_Hook_Out_ContextMenu</code> template is three calls: <code>Fnd_Out_ContextMenuPrepare</code> (New, Edit, Delete, Show Subset, Omit Subset), your own <code>Fnd_Out_ContextMenuAdd(title; method; enabled)</code> lines between the markers, then <code>Fnd_Out_ContextMenuExecute</code>. <code>Fnd_Out_ContextMenuEnable(False)</code> shows no menu. Your method is called with the highlighted records as its one parameter and must be shared. Over empty space the menu now shows every standard item, disabled, where it used to show New alone. <strong>What to check:</strong> nothing is required; a hook written for rc.1 or a beta, which builds its own menu and calls <code>Pop up menu</code>, keeps working, and the review window offers the new version.</p>
+<p><strong>Sorting refreshes the list window itself.</strong> <code>Fnd_Sort_Display</code> now gives a <code>Fnd_Out</code> list its new order after sorting. Before, only <code>Fnd_Menu_Sort</code> did, and only when the host had no Sort hook, so with one (which the installer always adds) the list kept its old order. <strong>What to check:</strong> a Sort hook that refreshes the list itself (<code>Form.listData</code> and <code>Fnd_Out_Update</code> after <code>Fnd_Sort_Display</code>) can drop those lines.</p>
+<p><strong><code>&quot;UserSet&quot;</code> follows the list's highlighted rows again</strong> (FND-126). The list window kept its highlight only in <code>Form.selectedItems</code>, so host code that reads <code>&quot;UserSet&quot;</code> (a Duplicate button, a Special Functions item offered for one record) saw none. The list now rebuilds <code>&quot;UserSet&quot;</code> whenever the highlight changes, and <code>Fnd_Out_SynchroniseSelection</code> does too. <strong>What to check:</strong> a workaround that builds the set from <code>Form.selectedItems</code> can go; it does no harm if left.</p>
+<p><strong>The toolbar's 45 shortcut buttons name no variable.</strong> In this copy of <code>Fnd_Tlbr_Toolbar</code> the hidden <code>Fnd_Tlbr_Shortcut_0</code> to <code>_Z</code> buttons pass their key as text and are reached by object name, as the picture and invisible buttons already were. The toolbar then needs no declarations beyond the 20 picture variables in the generated <code>Compiler_Fnd_HookAndHost</code>. The installer shows an unedited earlier copy as superseded. <strong>What to check:</strong> on an earlier copy, keep declaring the 45 <code>Fnd_Tlbr_Shortcut_</code> variables until you replace the form (by hand, FND-108). On this copy your own declarations of them, and of <code>Fnd_Tlbr_PictureButtonN_i</code> and <code>Fnd_Tlbr_InvisibleButtonN_i</code>, can be deleted.</p>
+<p><strong>Fixed since rc.1:</strong></p>
+<ul>
+<li>A host set up by the installer alone failed compiled in <code>Fnd_Host_Tlbr_SetBtnPict</code> (-20010), because nothing declared the toolbar's picture variables <code>Fnd_Tlbr_ButtonImage1_pic</code> to <code>20_pic</code>. The generated <code>Compiler_Fnd_HookAndHost</code> now declares them, and the installer offers to replace an older copy of that method in an interpreted host. A host that declares them itself can keep or drop its own lines.</li>
+<li>The command dialogs (Special Functions, Administration, Print and every other <code>Fnd_List_ChoiceList</code>), the localisation editor's lists and the sequence-number reuse list opened with no rows.</li>
+<li>Inherited input forms now grow to a window opened bigger than their design.</li>
+<li><code>Fnd_Log_Timer</code> no longer raises error 55 at quit, and <code>Fnd_Date_LocalTimestamp</code> is preemptive capable.</li>
+<li>The Navigation Palette opened before Foundation had measured the system fonts raised an error; it now uses a default size until it has.</li>
+</ul>
+<h3 id="additive">Additive</h3>
+<p><strong>Included lists: <code>Fnd_Incl</code></strong> (FND-125). A list of the record's children, such as an invoice's line items, goes on an input form as a subform container whose detail form is Foundation's <code>Fnd_Incl_List</code>, with Object as its expression type; <code>Fnd_Incl_Attach</code> fills it and keeps it filled from record to record. It sorts, filters from its headers, saves its layout and opens rows, and on an enterable list adds, edits and deletes them. Chapter 6 of the Guide, section 5, describes it. Hand-built child list boxes keep working.</p>
+<p><strong><code>Fnd_Dev_HookReview</code></strong> opens the hook review window again at any time, without restarting, and says so when no hook needs reviewing.</p>
+<p><strong><code>Fnd_Menu_QueryEditor</code> takes an optional <code>$skipHook_b</code>.</strong> True shows 4D's Query Editor without calling <code>Fnd_Hook_Shell_QueryEditor</code>, as the Find hook does when Option is held. Called with no parameter, as from the menu, it behaves as before.</p>
+<h3 id="known-issues">Known issues</h3>
+<ul>
+<li><strong>Included lists are for the DIALOG route only</strong> for now: open record windows with <code>Fnd_IO_UseDialog(True)</code> until they are tested under MODIFY RECORD. Nothing enforces this.</li>
+<li><strong>Dark mode, what is left</strong> (FND-112, FND-115): the toolbar strip stays light in both schemes, and a row colour chosen in View Options is fixed (Option-click the swatch to return it to automatic). Unchanged from rc.1.</li>
+<li><strong>Replacing a superseded form is done by hand</strong> (FND-108), as in rc.1.</li>
+</ul>
 <hr>
 <h2 id="600-rc1-release-candidate-27-november-2026">6.0.0-rc.1 (release candidate, 27 November 2026)</h2>
 <p>The release candidate for 6.0.0. Run <code>Fnd_Shell_Installer</code> once in each host, interpreted, as for beta.4; nothing else needs doing in your database.</p>
-<h3 id="breaking">Breaking</h3>
+<h3 id="breaking-2">Breaking</h3>
 <p>No shared method was removed or had its parameters narrowed.</p>
 <p><strong>The toolbar's status variable <code>Fnd_Tlbr_Info_t</code> is gone.</strong> Foundation no longer declares it in the generated compiler method, and no longer generates the host method <code>Fnd_Host_Tlbr_SetMessage</code>, which assigned it and which Foundation has not called since beta.4. The rc.1 <code>Fnd_Tlbr_Toolbar</code> form does not use it: its status line has no variable, and the first button passes two parameters to <code>Fnd_Tlbr_SetHostVars</code>. <strong>What to check:</strong> a host still on an earlier copy of the form names the variable twice, in the status line <code>Fnd_Tlbr_StatusText</code> and in the method of <code>Fnd_Tlbr_PictureButton1_i</code>. The installer never rewrites a compiler method already in the host, so the old declaration stays where it is; but a host that deletes <code>Compiler_Fnd_HookAndHost</code> and lets the installer write it again stops compiling where variables must be declared. Replace the form (by hand, FND-108), or clear the status line's Variable or Expression and delete <code>; -&gt;Fnd_Tlbr_Info_t</code> from the button's method, or declare <code>var Fnd_Tlbr_Info_t : Text</code> in a Compiler method of your own. A copy of <code>Fnd_Host_Tlbr_SetMessage</code> already in the host is no longer needed and can be deleted.</p>
-<h3 id="behavioural">Behavioural</h3>
+<h3 id="behavioural-2">Behavioural</h3>
 <p><strong><code>Fnd_Host_GetIntegerValue</code> needs no process variable.</strong> The generated method now reads the host's variable with <code>Formula from string</code>, so the process variable <code>Fnd_Host_IntegerValue_t</code> is gone from it and from the generated compiler method. <strong>What to check:</strong> nothing; a copy already in the host keeps working, and the installer does not replace it.</p>
 <p><strong>Command names added with <code>Fnd_List_AddItem</code> are matched exactly</strong> (FND-103). Case matters, and <code>@</code> is no longer a wildcard. <strong>What to check:</strong> a host that adds a command under one spelling and refers to it under another must use one spelling.</p>
 <p><strong>Administration, Print, Special Functions and Open Table show their dialog after the hook runs.</strong> Foundation now displays the dialog, and re-enables the menus, once the hook has returned, so a hook need only add its commands. A hook that already shows the dialog itself keeps working, and the dialog is not shown twice. <strong>What to check:</strong> nothing is required. The templates the installer generates for these hooks no longer end with Foundation's action.</p>
@@ -160,7 +213,7 @@
 <p><strong>The list window keeps up with records saved elsewhere.</strong> A record added in the list's own window now joins the list (it was saved but not shown). A record saved in its own window is added and selected if it is new, and redrawn with your selection left alone if it was already listed. Rows edited through Edit on several selected records now redraw as each is saved.</p>
 <p><strong>The hook comparison has its own window</strong>, opened after the installer closes, in place of a panel inside it.</p>
 <p><strong>The preference editor's Boolean checkbox works.</strong></p>
-<h3 id="additive">Additive</h3>
+<h3 id="additive-2">Additive</h3>
 <ul>
 <li><strong>The installer can create the On Startup and On Exit database methods.</strong> When your database lacks either, the installer shows a box, ticked, &quot;Start Foundation when this database opens&quot;; Install then creates each missing method with one line, calling <code>Fnd_Shell_OnStartup</code> or <code>Fnd_Shell_OnExit</code>. A database method you already have is never read or changed: add the line to it yourself. Untick the box to create nothing.</li>
 <li><strong><code>Fnd_List_SortList</code> sorts a command dialog.</strong> Called from the Administration, Print or Special Functions hook with <code>&quot;asc&quot;</code> or <code>&quot;desc&quot;</code>, it shows the commands by name; with <code>&quot;none&quot;</code>, or without the call, they keep the order they were added in.</li>
@@ -176,7 +229,7 @@
 <li><strong><code>Fnd_Dev_SanityCheck</code> looks for what the compiler cannot see</strong>: form files that do not match 4D's form schema, event names 4D will not recognise, and forms not ready for the <code>DIALOG</code> route. Interpreted only.</li>
 <li><strong><code>Fnd_IO_DisplayRecord</code> also takes its parameters as one object</strong>: <code>Fnd_IO_DisplayRecord(New object(&quot;tableNumber&quot;; Table(-&gt;[Contacts]); &quot;recordNumber&quot;; $n))</code>. The table goes in as a number. Calls that pass a table pointer are unchanged.</li>
 </ul>
-<h3 id="known-issues">Known issues</h3>
+<h3 id="known-issues-2">Known issues</h3>
 <ul>
 <li><strong>Dark mode, what is left</strong> (FND-112, FND-115). The list window, its View Options palette and the alert icons now suit the dark colour scheme (see Behavioural). Two things do not: the toolbar strip stays light, with dark labels and a black status line, in both schemes; and a row colour chosen in View Options is fixed, so a light colour picked in the light scheme leaves white text on a pale row in the dark one. Option-click the swatch to return it to automatic.</li>
 <li><strong>Replacing a superseded form is done by hand</strong> (FND-108), as in beta.4.</li>
@@ -184,9 +237,9 @@
 <hr>
 <h2 id="600-beta4-private-beta-22-november-2026">6.0.0-beta.4 (private beta, 22 November 2026)</h2>
 <p>The last beta. Run <code>Fnd_Shell_Installer</code> once in each host, interpreted, after installing it: this release has more for the installer to do than any before it.</p>
-<h3 id="breaking-2">Breaking</h3>
+<h3 id="breaking-3">Breaking</h3>
 <p>Nothing. No shared method was removed or had its parameters narrowed.</p>
-<h3 id="behavioural-2">Behavioural</h3>
+<h3 id="behavioural-3">Behavioural</h3>
 <p><strong>The installer supplies the host forms and their pictures</strong> (FND-106). The five forms Foundation's windows are built on (<code>Fnd_Tlbr_Toolbar</code>, <code>Fnd_IO_InputForm</code>, <code>Fnd_IO_InputTemplate</code>, <code>Fnd_IO_OutputTemplate</code> and <code>Fnd_Out</code>) are copied into the host's <code>Forms</code> folder when they are missing, and the pictures they use into one folder, <code>Resources/Foundation</code>, with a <code>README.txt</code> listing each picture and the form that uses it. Copying them by hand from Foundation Product Sales is no longer needed. A form or picture already in the host is never replaced. A missing form opens the installer at start-up, once a session, in an interpreted host; Cancel leaves it out for that session. Project-mode hosts only. <strong>What to do:</strong> a new host, choose Install. An existing host, see the next entry.</p>
 <p><strong>Hosts from an earlier beta: let the installer re-add the Foundation forms.</strong> Recommended, not required. A host installed from beta.1 to beta.3 keeps the forms it was given, and they still work, but it misses what has changed in them since: the tidied toolbar form, buttons that no longer need process variables, the Retina and dark navigation pictures, and the single <code>Resources/Foundation</code> folder. <strong>What to do:</strong></p>
 <ul>
@@ -210,12 +263,12 @@ Fnd.Sort.Direction_i</code></pre>
 <p><code>Fnd_Bttn</code>, <code>Fnd_Dlg</code>, <code>Fnd_IO</code>, <code>Fnd_Menu</code> and <code>Fnd_Wnd</code> were done the same way in earlier betas. <code>Fnd</code> is Foundation's own; a host should go on using the shared methods, which keep their names, parameters and behaviour. <strong>What to do:</strong> nothing.</p>
 <p><strong><code>Fnd_IO_InputForm</code>'s buttons no longer use process variables</strong> (FND-103). The form the installer supplies no longer binds its eight buttons (Save, Cancel, Close, Esc and the four record-navigation buttons) to variables. A form already in a host keeps its variables and goes on working. <strong>What to do:</strong> nothing; or, to match, clear the Variable or Expression of each of the eight buttons and remove the eight <code>C_LONGINT(Fnd_IO_…Button_i)</code> lines from the host's own compiler method. Leave the object names as they are.</p>
 <p><strong>Logging.</strong> <code>Fnd_Log_CreateTable</code> no longer overwrites the clipboard, as it did in the first three betas. Entries logged between <code>Fnd_Log_Shutdown</code> and the last log writer ending are now dropped rather than restarting the writers; logging resumes by itself afterwards. <strong>What to check:</strong> a host that logs straight after calling <code>Fnd_Log_Shutdown</code> should expect to lose those lines.</p>
-<h3 id="additive-2">Additive</h3>
+<h3 id="additive-3">Additive</h3>
 <ul>
 <li><strong><code>Fnd_Find_Engine</code> takes the search option as an optional second parameter</strong> (FND-103): 1 all records, 2 the current selection, 3 add to it, 4 omit from it. It hands the option to a custom search method as that method's fourth parameter. Foundation's own Find passes it. A host that calls <code>Fnd_Find_Engine</code> itself with a custom search method must pass it too, or the custom method receives 0.</li>
 <li><strong>The installer has a Done button.</strong> When nothing is missing its page shows a single <strong>Done</strong> in place of Install and Cancel.</li>
 </ul>
-<h3 id="known-issues-2">Known issues</h3>
+<h3 id="known-issues-3">Known issues</h3>
 <ul>
 <li><strong>Dark mode is unfinished in the list window</strong> (FND-112). In a dark host the list's alternate rows, the toolbar's status line and the labels of the View Options palette are hard to read. Cosmetic; a light host is unaffected.</li>
 <li><strong>Replacing a superseded form is by hand</strong>, as described above. An updater is planned after 6.0 (FND-108).</li>
@@ -223,7 +276,7 @@ Fnd.Sort.Direction_i</code></pre>
 </ul>
 <hr>
 <h2 id="600-beta3-private-beta-15-november-2026">6.0.0-beta.3 (private beta, 15 November 2026)</h2>
-<h3 id="breaking-3">Breaking</h3>
+<h3 id="breaking-4">Breaking</h3>
 <p><strong>Ten shared methods are gone</strong> (FND-35). Six had been flagged <code>_DeleteMe</code> since August or earlier; four lost their purpose when the interprocess variables they served were removed. A host that still calls one no longer compiles.</p>
 <div class="table-wrap">
 <table class="provenance">
@@ -239,21 +292,21 @@ Fnd.Sort.Direction_i</code></pre>
 </table>
 </div>
 <p><strong>What to do:</strong> search the host for each name and replace it as shown. A compiled host that named one of the retired <code>Compiler_Fnd_Data</code>, <code>Compiler_Fnd_Date</code>, <code>Compiler_Fnd_Ext</code> or <code>Compiler_Fnd_Wnd</code> entries in its own typing was declaring Foundation's variables, which it never should have; remove the entry.</p>
-<h3 id="behavioural-3">Behavioural</h3>
+<h3 id="behavioural-4">Behavioural</h3>
 <p><strong>Local and server preference names ignore case again, as in Foundation 5</strong> (FND-104). Betas 1 and 2 matched them exactly, so <code>Fnd_Pref_GetText(&quot;mainPrinter&quot;)</code> missed a preference saved as <code>MainPrinter</code>. A preferences file that picked up two spellings of one name is merged on load, the non-empty value winning. <strong>What to do:</strong> nothing.</p>
 <p><strong>Foundation asks before it adds anything to a host</strong> (FND-105). Nothing appears in the database by itself any more. In an interpreted host, the first Foundation call that finds something missing opens the installer dialog, which lists what it will add: three tables (<code>Fnd_Pref</code>, <code>Fnd_List</code>, <code>Fnd_SqNo</code>), the 30 <code>Fnd_Hook_</code> methods, the 11 <code>Fnd_Host_</code> methods and <code>Compiler_Fnd_HookAndHost</code>, all in one request. Cancel adds nothing. A compiled host is never changed. A host that already has them sees no dialog. <strong>What to do:</strong> add the component, open the database interpreted, run <code>Fnd_Shell_Installer</code> (or accept the dialog), choose Install, then restart the database: the restart is needed both for the new tables and for the new methods to compile.</p>
 <p><strong>The input form's Save and Cancel buttons take Foundation's localized title</strong> (FND-103). <code>Fnd_IO_InputDrawButtons</code> runs on the host's copy of <code>Fnd_IO_InputForm</code>. It used to address the two buttons through a pointer to a variable the host's form object is not bound to, so the title was never set and the buttons kept whatever text the host's form gave them. It now addresses them by object name: the title is the <code>SaveButton</code> or <code>CancelButton</code> string of <code>Fnd_IO</code> in the current language, and the width is measured from it. <strong>What to do:</strong> nothing, unless the host typed its own text on those two buttons, which is now replaced. The object names <code>Fnd_IO_OKButton_i</code> and <code>Fnd_IO_CancelButton_i</code> must stay as they are.</p>
 <p><strong><code>Fnd_Tlbr_Button_Position</code> finds the button on the host's toolbar</strong> (FND-103). It also went through a pointer to a variable the host cannot see. Nothing in Foundation calls it. <strong>What to check:</strong> a host that calls it should check what it now gets back.</p>
-<h3 id="additive-3">Additive</h3>
+<h3 id="additive-4">Additive</h3>
 <ul>
 <li><strong><code>Fnd_Shell_Installer</code></strong> is new and shared. A developer can run it at any time to see what Foundation would add to the database, or to confirm that nothing is missing.</li>
 <li><strong><code>Fnd_Dlg_SetClickToCopy(enable)</code></strong> (FND-95) is new and shared. After <code>Fnd_Dlg_SetClickToCopy(True)</code>, a click on the text of an alert, confirm or request dialog puts it on the pasteboard: the heading, a blank line, then the details (the heading alone when there are no details). It is off until called, and the setting is shared by every process, so one call at startup is enough. A host that does nothing sees no change.</li>
 </ul>
 <hr>
 <h2 id="600-beta2-private-beta-8-november-2026">6.0.0-beta.2 (private beta, 8 November 2026)</h2>
-<h3 id="breaking-4">Breaking</h3>
+<h3 id="breaking-5">Breaking</h3>
 <p>None. No shared method was removed or made private, and every call that compiled against beta.1 still compiles.</p>
-<h3 id="behavioural-4">Behavioural</h3>
+<h3 id="behavioural-5">Behavioural</h3>
 <p><strong>The Window menu lists windows, not processes</strong> (FND-54). Foundation now keeps one registry of windows, each entry holding the window reference and its process. A process with several windows gets one Window-menu item per window that asks for one, and choosing an item raises that window rather than every window of the process.</p>
 <p><strong><code>Fnd_Menu_Window_Add</code> works on the current form window</strong>, so call it after the window is open. It also decides which window is the process's <em>prime</em>: the one whose closing lets the process method carry on, and which Close All closes last. Left out, a window added from process-method level is taken to be prime and one added from inside a running form is not. Outside a form it falls back to the process's frontmost window. <strong>What to do:</strong> nothing for the usual <code>On Load</code> call. Pass <code>False</code> as the new second parameter for a window opened with <code>DIALOG(...; *)</code> from process-method level, because the process carries on after it; <code>&quot;&quot;</code> as the first parameter keeps the window's title.</p>
 <p><strong><code>Fnd_Menu_Window_Remove</code> takes a window reference or a process number.</strong> A number that is a registered window removes that window; any other number removes all of that process's windows. The window stays open, and stays in Close All. With no parameter it removes the current process's most recently added window.</p>
@@ -262,7 +315,7 @@ Fnd.Sort.Direction_i</code></pre>
 <p><strong><code>Fnd_Wnd_MoveOnScreen</code></strong> reads the screens each time, so rearranging monitors while the application runs is noticed, and its multi-screen handling now runs in Windows SDI mode.</p>
 <p><strong><code>Fnd_Out_AddToSelection</code></strong> no longer raises error 1600 when called from outside the list's table context; it does nothing when there is no record to add.</p>
 <p><strong><code>Fnd_Date_DateAndTimeToISO</code> is correct for early dates on 4D 21 R.</strong> On 21 R4 and 21 R5, 4D's <code>String(date; ISO date)</code> returns <code>0000-00-00T00:00:00</code> for every date up to and including 1 January 1900, and this method used to pass that on. It now builds the text itself. Its output on every other date and version is unchanged. <strong>What to do:</strong> nothing for Foundation's method; code of your own that calls <code>String</code> with <code>ISO date</code> on such dates has the same fault on 21 R.</p>
-<h3 id="additive-4">Additive</h3>
+<h3 id="additive-5">Additive</h3>
 <ul>
 <li><strong>The Fnd_Out search box</strong> (FND-81) is new and optional. To use it, add a subform object named exactly <code>Fnd_Out_Search</code>, with detail form <code>Fnd_Out_Search</code>, to the host's <code>Fnd_Out</code> form once, and declare each table's searchable fields in <code>Fnd_Hook_Out_SearchFields</code> with <code>Fnd_Out_AddSearchField</code>. Foundation generates both hooks (<code>Fnd_Hook_Out_SearchFields</code> and the optional <code>Fnd_Hook_Out_Search</code>) the first time <code>Fnd_Out</code> runs. A table with no declared fields hides the box; a host without the object is unaffected. Draw the object anywhere in the toolbar band, about 192 × 26: Foundation places it when the list opens and on every resize, 10 pixels from the window's right edge, centred in the band and never over the toolbar buttons, and hides it when the window is too narrow to fit it. The empty box shows the searched fields' names in grey, and its tip lists them all. A name is the field's virtual field name unless <code>Fnd_Out_AddSearchField</code>'s optional third parameter (or <code>fo_title</code> in the object form, beside <code>fo_field</code> and <code>fo_operator</code>) gives another. <code>Fnd_Out_SearchHint(hint; tooltip)</code>, called in the hook, replaces the hint or the tip for that table, and <code>Fnd_Out_SearchHelp</code> returns the generated list for a tip of your own.</li>
 <li><strong>Fonts in the list window</strong> (FND-82). Users can choose the list's font in View Options and a single column's font in Advanced; both are saved with the list's layout. A saved layout holds a font only when the user chose one, so <code>Fnd_Out_Default(Fnd_Out_FontName; …)</code> still sets the font everywhere else.</li>
@@ -272,18 +325,18 @@ Fnd.Sort.Direction_i</code></pre>
 <hr>
 <h2 id="600-beta1-private-beta-1-november-2026">6.0.0-beta.1 (private beta, 1 November 2026)</h2>
 <p>First release under the new versioning scheme. The component is built for four targets from one commit, all carrying the same version: <code>20L</code> (4D 20 LTS), <code>20R</code> (4D 20 R), <code>21L</code> (4D 21 LTS) and <code>21R</code> (4D 21 R). The floor is <strong>4D 20 LTS</strong>; 4D 19 is no longer supported. Foundation is released under the MIT licence.</p>
-<h3 id="breaking-5">Breaking</h3>
+<h3 id="breaking-6">Breaking</h3>
 <p><strong>Foundation's own licensing is gone.</strong> <code>Fnd_Gen_Reg_*</code>, <code>Fnd_Gen_RemoveActivationCode</code>, their two forms and <code>Resources/Fnd_License.xml</code> are removed (FND-61, FND-62). A host that called <code>Fnd_Gen_RemoveActivationCode</code>, or had a menu item for it, must remove the call. Fnd_Reg, which licenses the <em>host's</em> application, is unaffected.</p>
 <p><strong><code>cs.fnd.wnd</code> is no longer published.</strong> The unfinished class is now <code>_wnd_sketch</code>. A host that referred to <code>cs.fnd.wnd</code> must remove the reference; nothing worked through it (FND-44).</p>
 <p><strong>The standalone Logging component is removed</strong>, and Foundation records through <code>Fnd_Log</code> (FND-96). A host that installed <code>Logging.4dbase</code> only for Foundation's sake can remove it; a host that calls the Logging component's own methods keeps its copy.</p>
 <p><strong>German's language code is <code>DE</code>, not <code>GR</code>.</strong> <code>Fnd_Loc_LanguageCode</code> returns <code>DE</code>. A host with its own <code>_GR</code> lists for German renames them <code>_DE</code>.</p>
-<h3 id="behavioural-5">Behavioural</h3>
+<h3 id="behavioural-6">Behavioural</h3>
 <p><strong>Fnd_Reg offers to create <code>[Fnd_Reg]</code>.</strong> A host that uses Fnd_Reg without a <code>[Fnd_Reg]</code> table no longer aborts. In an interpreted host during development, Fnd_Reg asks whether to create the table, then asks for a restart; a compiled host gets a report. Either way Fnd_Reg stays inactive for the session. Hosts with the table already in place need do nothing (FND-85). <code>Fnd_Reg_Init</code> is not part of the published API: do not call it from a host.</p>
 <p><strong>Fnd_Reg registration fixes</strong> (FND-87, FND-90, FND-93, FND-94). Duplicate records are resolved rather than aborting; days remaining honour a demo period set before the demo starts; the registration dialog is not shown once registered; and a tampered record reports Expired on the call that detects it. Hosts need do nothing.</p>
 <p><strong><code>Fnd_Loc</code> names a missing <code>Fnd_Host_ListToArray</code>.</strong> A host without the hook now gets one report naming it, instead of empty strings (FND-39). Hosts that have the hook see no change.</p>
 <p><strong>Fnd_Dlg keeps its state in objects.</strong> The module's process and interprocess variables (<code>Fnd_Dlg_Text1_t</code>, <code>&lt;&gt;Fnd_Dlg_ProgFrom_i</code> and the rest) are gone, replaced by <code>Fnd.Dlg</code> and <code>Storage.Fnd.Dlg</code>. Component variables were never visible to a host, so the public methods behave as before, with one exception: <code>Fnd_Dlg_SetIcon(0)</code>, or any value other than <code>Fnd_Dlg_WarnIcon</code> and <code>Fnd_Dlg_StopIcon</code>, now resets the next alert to the Note icon instead of leaving the previous alert's icon in place. A host that wants the old leak has none.</p>
 <p><strong>Development history in method headers is one line.</strong> Every modification line dated 2026-08-01 to 2026-11-01 reads &quot;Prepare Foundation 6 release&quot;; earlier lines are unchanged. Nothing to do; it is why a diff against Foundation 5 headers looks shorter than the code change.</p>
-<h3 id="additive-5">Additive</h3>
+<h3 id="additive-6">Additive</h3>
 <ul>
 <li><strong><code>Fnd_Reg_CreateTable</code></strong> is new and shared, for creating the <code>[Fnd_Reg]</code> table by hand in an interpreted host.</li>
 <li><strong><code>Fnd_Art_VersionHistory</code></strong> is new. A host can pass release notes (styled text, newest first) to show on the About box's About tab; without them the area is hidden. The generic About box is now tabbed (About / Foundation / Foundation Licence), resizable, and credits Dave Batton and Walt Nelson (FND-59).</li>
@@ -292,7 +345,7 @@ Fnd.Sort.Direction_i</code></pre>
 <hr>
 <h2 id="also-in-600-beta1-the-august-2026-modernisation-of-fndtext-and-fnddata">Also in 6.0.0-beta.1 — the August 2026 modernisation of Fnd_Text and Fnd_Data</h2>
 <p>The <code>Fnd_Text</code> and <code>Fnd_Data</code> modules were modernised: hand-written MD5 and Base64 replaced by the 4D commands that now do the same work, and module state moved out of interprocess variables into <code>Storage</code>.</p>
-<h3 id="breaking-6">Breaking</h3>
+<h3 id="breaking-7">Breaking</h3>
 <p><strong>63 methods are no longer callable from a host.</strong> They carried <code>&quot;shared&quot;:true</code> and no longer do — 33 <code>Compiler_Fnd_*</code> methods and 30 <code>Fnd_*_Init</code> methods, including <code>Fnd_Init</code> itself. The shared surface went from 698 to 633.</p>
 <p><strong>This is deliberate and settled</strong> (Wayne, 2026-08-13). Neither family is part of the published API: <code>Compiler_Fnd_*</code> methods are declaration scaffolding a host has no reason to name, and <code>Fnd_*_Init</code> is called by every public method in its module on entry — and has been since 2004 — so a host calling one was calling it a second time for no effect.</p>
 <p>Note that the change is not merely documentary. The <code>%attributes</code> flag is what 4D checks when a host resolves a name, so the same edit that corrected the claim also withdrew the method.</p>
@@ -317,7 +370,7 @@ Fnd.Sort.Direction_i</code></pre>
 </div>
 <p>Prefer the accessor to the storage location in every case: <code>Fnd_Data_FormatError</code> rather than reading <code>Fnd.Data.formatError</code>, <code>Fnd_Text_CapitalizeExclude</code> rather than touching the collection. The accessors are shared and stable; the layout behind them is not contract.</p>
 <p><strong>Two flags were re-spelled</strong> to the US spelling the rest of the component uses. <code>&lt;&gt;Fnd_Tbl_Initialised_b</code> is now <code>&lt;&gt;Fnd_Tbl_Initialized_b</code>, and the per-process <code>Fnd.List.Initialised</code> is now <code>Fnd.List.Initialized</code>. This matters beyond tidiness: <code>Fnd_Gen_Reset</code> builds the flag name as a formula and swallows the error when it misses, so a module spelling its own flag the British way was silently never reset.</p>
-<h3 id="behavioural-6">Behavioural</h3>
+<h3 id="behavioural-7">Behavioural</h3>
 <p><strong><code>Fnd_Data_FormatWebURL</code> now defaults to <code>https</code>.</strong> A URL arriving with no scheme was given <code>http://</code>; it is now given <code>https://</code>. Trailing-slash normalisation, which previously matched only <code>http://</code>, now applies to both. A URL that already carries a scheme is untouched, as before.</p>
 <pre><code>Fnd_Data_FormatWebURL(&quot;example.com&quot;)                    // https://example.com/
 Fnd_Data_FormatWebURL(&quot;example.com&quot;; {scheme: &quot;http&quot;})  // http://example.com/</code></pre>
@@ -331,7 +384,7 @@ Fnd_Data_FormatWebURL(&quot;example.com&quot;; {scheme: &quot;http&quot;})  // h
 <li><strong>Base64 decoding still tolerates whitespace.</strong> The old decoder ignored line breaks incidentally; <code>BASE64 DECODE</code> is stricter, so <code>Fnd_Text_DecodeBase64Blob</code> now strips CR, LF, tab and space before calling it. Same result, deliberately.</li>
 <li><strong><code>Fnd_Text_Wrap</code> output is unchanged.</strong> Rewritten to walk an index rather than delete the front of the text on each pass — a performance change only, pinned by boundary tests including exactly-at-limit, over-limit with no space, and an embedded carriage return.</li>
 </ul>
-<h3 id="additive-6">Additive</h3>
+<h3 id="additive-7">Additive</h3>
 <ul>
 <li><strong><code>cs.fnd.text</code></strong> — the <code>Fnd_Text</code> module through the class store: <code>cs.fnd.text.new().capitalize(&quot;hello world&quot;)</code>. Every function delegates to the method of the same behaviour, so the two routes cannot diverge. 4D 20 LTS has no singletons, hence <code>new()</code>.</li>
 <li><strong><code>Fnd_Text_MD5Encoding</code></strong> — reads the default MD5 charset, or sets it for every later call.</li>

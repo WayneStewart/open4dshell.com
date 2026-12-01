@@ -56,6 +56,7 @@
 		<li><a href="/docs/file.html">Fnd_File</a></li>
 		<li><a href="/docs/find.html">Fnd_Find</a></li>
 		<li><a href="/docs/gen.html">Fnd_Gen</a></li>
+		<li><a href="/docs/incl.html">Fnd_Incl</a></li>
 		<li><a href="/docs/io.html">Fnd_IO</a></li>
 		<li><a href="/docs/list.html">Fnd_List</a></li>
 		<li><a href="/docs/loc.html">Fnd_Loc</a></li>
@@ -93,6 +94,10 @@
 		<li><a href="#Fnd_Out_AddLayout">Fnd_Out_AddLayout</a></li>
 		<li><a href="#Fnd_Out_AddSearchField">Fnd_Out_AddSearchField</a></li>
 		<li><a href="#Fnd_Out_AllowCustomColumns">Fnd_Out_AllowCustomColumns</a></li>
+		<li><a href="#Fnd_Out_ContextMenuAdd">Fnd_Out_ContextMenuAdd</a></li>
+		<li><a href="#Fnd_Out_ContextMenuEnable">Fnd_Out_ContextMenuEnable</a></li>
+		<li><a href="#Fnd_Out_ContextMenuExecute">Fnd_Out_ContextMenuExecute</a></li>
+		<li><a href="#Fnd_Out_ContextMenuPrepare">Fnd_Out_ContextMenuPrepare</a></li>
 		<li><a href="#Fnd_Out_Default">Fnd_Out_Default</a></li>
 		<li><a href="#Fnd_Out_EditRecord">Fnd_Out_EditRecord</a></li>
 		<li><a href="#Fnd_Out_EditSelection">Fnd_Out_EditSelection</a></li>
@@ -121,7 +126,7 @@
 
 <h1>Fnd_Out</h1>
 
-<p>25 shared methods.</p>
+<p>29 shared methods.</p>
 
 <ul class="jump">
 <li><a href="#Fnd_Out_Active">Fnd_Out_Active</a></li>
@@ -129,6 +134,10 @@
 <li><a href="#Fnd_Out_AddLayout">Fnd_Out_AddLayout</a></li>
 <li><a href="#Fnd_Out_AddSearchField">Fnd_Out_AddSearchField</a></li>
 <li><a href="#Fnd_Out_AllowCustomColumns">Fnd_Out_AllowCustomColumns</a></li>
+<li><a href="#Fnd_Out_ContextMenuAdd">Fnd_Out_ContextMenuAdd</a></li>
+<li><a href="#Fnd_Out_ContextMenuEnable">Fnd_Out_ContextMenuEnable</a></li>
+<li><a href="#Fnd_Out_ContextMenuExecute">Fnd_Out_ContextMenuExecute</a></li>
+<li><a href="#Fnd_Out_ContextMenuPrepare">Fnd_Out_ContextMenuPrepare</a></li>
 <li><a href="#Fnd_Out_Default">Fnd_Out_Default</a></li>
 <li><a href="#Fnd_Out_EditRecord">Fnd_Out_EditRecord</a></li>
 <li><a href="#Fnd_Out_EditSelection">Fnd_Out_EditSelection</a></li>
@@ -273,6 +282,60 @@ exact     The text is the search text, with @ taken literally.</code></pre>
 </table>
 </section>
 
+<section class="method" id="Fnd_Out_ContextMenuAdd">
+<h2><a href="#Fnd_Out_ContextMenuAdd">Fnd_Out_ContextMenuAdd</a></h2>
+<p class="syntax"><code>Fnd_Out_ContextMenuAdd (title {; method {; enabled}})</code></p>
+<p>Adds one item to the end of an output list's contextual menu. Call it from Fnd_Hook_Out_ContextMenu, before Fnd_Out_ContextMenuExecute.</p>
+<p>Pass &quot;-&quot; as the title for a separator line.</p>
+<p>When the user chooses the item, the method is called with the highlighted records, an entity selection, as its one parameter. The method must be shared (&quot;Shared by components and host database&quot;): Foundation runs it from the component.</p>
+<pre><code>Fnd_Out_ContextMenuAdd(&quot;-&quot;)
+Fnd_Out_ContextMenuAdd(&quot;Archive&quot;; &quot;MyArchiveMethod&quot;; $selected_es.length&gt;0)</code></pre>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>Text</td><td>in</td><td>The item's title, or &quot;-&quot; for a separator line</td></tr>
+<tr><td><code>method</code></td><td>Text</td><td>in</td><td>The method to call when the item is chosen (optional; none for a separator)</td></tr>
+<tr><td><code>enabled</code></td><td>Boolean</td><td>in</td><td>False shows the item disabled (optional; default True)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Out_ContextMenuEnable">
+<h2><a href="#Fnd_Out_ContextMenuEnable">Fnd_Out_ContextMenuEnable</a></h2>
+<p class="syntax"><code>Fnd_Out_ContextMenuEnable (enable?)</code></p>
+<p>Pass False to show no contextual menu for this right-click; Fnd_Out_ContextMenuExecute then does nothing. Call it from Fnd_Hook_Out_ContextMenu, for example for one table. The menu is enabled again at the next right-click.</p>
+<pre><code>If ($table_ptr=(-&gt;[MyTable]))
+	Fnd_Out_ContextMenuEnable(False)
+End if</code></pre>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>enable</code></td><td>Boolean</td><td>in</td><td>False for no contextual menu, True to allow it again</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Out_ContextMenuExecute">
+<h2><a href="#Fnd_Out_ContextMenuExecute">Fnd_Out_ContextMenuExecute</a></h2>
+<p class="syntax"><code>Fnd_Out_ContextMenuExecute</code></p>
+<p>Shows the contextual menu built by Fnd_Out_ContextMenuPrepare and Fnd_Out_ContextMenuAdd, and runs the item the user chooses. Call it last in Fnd_Hook_Out_ContextMenu.</p>
+<p>Nothing is shown when the menu has no items, or after Fnd_Out_ContextMenuEnable(False).</p>
+<p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Out_ContextMenuPrepare">
+<h2><a href="#Fnd_Out_ContextMenuPrepare">Fnd_Out_ContextMenuPrepare</a></h2>
+<p class="syntax"><code>Fnd_Out_ContextMenuPrepare ({editLimit})</code></p>
+<p>Starts an output list's contextual menu with Foundation's standard items. Call it first in Fnd_Hook_Out_ContextMenu, add your own items with Fnd_Out_ContextMenuAdd, then call Fnd_Out_ContextMenuExecute to show the menu.</p>
+<p>The items, in order: New, a separator, Edit Record or Edit Records, a separator, Delete, a separator, Show Subset, Omit Subset. Each is always there, and is disabled when it does not apply. Leave this call out to offer only your own items.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>editLimit</code></td><td>Integer</td><td>in</td><td>The most records Edit offers at once (optional; default 10)</td></tr>
+</tbody>
+</table>
+</section>
+
 <section class="method" id="Fnd_Out_Default">
 <h2><a href="#Fnd_Out_Default">Fnd_Out_Default</a></h2>
 <p class="syntax"><code>Fnd_Out_Default ($tag_t : Text {; $value_v : Variant}) --&gt; $result_v : Variant</code></p>
@@ -329,12 +392,13 @@ exact     The text is the search text, with @ taken literally.</code></pre>
 
 <section class="method" id="Fnd_Out_fieldType">
 <h2><a href="#Fnd_Out_fieldType">Fnd_Out_fieldType</a></h2>
-<p class="syntax"><code>Fnd_Out_fieldType (Formula or field pointer) --&gt; Long</code></p>
-<p>Pass either the field pointer or a formula to determine the field type to include in the display listbox Fnd_Out_fieldType(-&gt;[Client]ID) --&gt; 9 (Is longint) Fnd_Out_fieldType(&quot;invoice.client.FirstName&quot;) --&gt; 0 (Is alpha field) A &quot;Formula: &quot; path gives Is text, or Is picture when the formula returns one</p>
+<p class="syntax"><code>Fnd_Out_fieldType (Formula or field pointer {; table number}) --&gt; Long</code></p>
+<p>Pass either the field pointer or a formula to determine the field type to include in the display listbox Fnd_Out_fieldType(-&gt;[Client]ID) --&gt; 9 (Is longint) Fnd_Out_fieldType(&quot;invoice.client.FirstName&quot;) --&gt; 0 (Is alpha field) A &quot;Formula: &quot; path gives Is text, or Is picture when the formula returns one A formula is read from the table given, or from the output list's table when none is.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr><td><code>theFormula</code></td><td>Variant</td><td>in</td><td>A field pointer or a valid formula</td></tr>
+<tr><td><code>tableNum</code></td><td>Integer</td><td>in</td><td>The table the formula starts from (optional)</td></tr>
 <tr><td><code>Result</code></td><td>Long</td><td>out</td><td>Field Type (-1 indicates error)</td></tr>
 </tbody>
 </table>
@@ -508,7 +572,7 @@ exact     The text is the search text, with @ taken literally.</code></pre>
 <section class="method" id="Fnd_Out_SynchroniseSelection">
 <h2><a href="#Fnd_Out_SynchroniseSelection">Fnd_Out_SynchroniseSelection</a></h2>
 <p class="syntax"><code>Fnd_Out_SynchroniseSelection</code></p>
-<p>Updates the current record selection to match the displayed entity selection.</p>
+<p>Updates the current record selection to match the displayed entity selection, and the &quot;UserSet&quot; set to match the highlighted rows (Form.selectedItems). Foundation calls it whenever the highlight changes, so host code that reads &quot;UserSet&quot; sees the rows the user has highlighted.</p>
 <p class="noparams">No parameters.</p>
 </section>
 

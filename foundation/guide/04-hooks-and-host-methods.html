@@ -59,8 +59,10 @@
 	</section>
 	<section class="box">
 		<h2>Support</h2>
-		<p><a href="https://github.com/open4dshell/Foundation-Product-Sales/issues">Issues</a>
-		in Foundation Product Sales (beta testers).</p>
+		<p>Report problems in the
+		<a href="https://github.com/open4dshell/Foundation-Shell/issues">Issues</a>
+		of the Foundation repository; questions and discussion on the
+		<a href="https://discuss.4d.com">4D forum</a>.</p>
 		<p>Email: see <a href="#contact">contact</a>.</p>
 	</section>
 </aside>
@@ -71,6 +73,17 @@
 
 <p>A <strong>hook</strong> is a method in your database that Foundation calls at a defined moment, by name, with <code>EXECUTE METHOD</code>. If the method is absent Foundation does something sensible. If present, it must be <strong>shared</strong> (the &quot;Shared by components and host database&quot; attribute), or the call fails. Foundation creates each hook it needs on first startup in an interpreted host, with the expected parameters and a comment saying what it is for, so the easiest way to get one is to let Foundation make it and then fill it in. Foundation Product Sales has a working copy of every one.</p>
 <p>A <strong>host method</strong> (<code>Fnd_Host_*</code>) is the same mechanism used the other way: a small method Foundation needs you to have because a component cannot do the thing itself. Foundation creates these too and you normally never edit them.</p>
+<p><strong>Upgrading from Foundation 5?</strong> Check every hook, host method and form by hand rather than trusting the installer's proposals; <code>Release/UPGRADING.md</code>, section 4 of &quot;From Foundation 5&quot;, describes a side-by-side way to do it.</p>
+<h2 id="how-a-hook-is-laid-out">How a hook is laid out</h2>
+<p>Every hook Foundation creates has the same shape:</p>
+<ol>
+<li>A header saying when Foundation calls it and what it is for.</li>
+<li>In some hooks, lines Foundation owns that set variables for your code. The Find, Sort and Query Editor hooks set <code>$option_b</code> (True if Option, or Alt on Windows, was held down when the command was chosen), <code>$currentTable_ptr</code> and <code>$doAction_b</code>; the Modify Records hook sets <code>$currentTable_ptr</code> and <code>$doAction_b</code>.</li>
+<li>Example code, commented out.</li>
+<li>Your code, between <code>//MARK:- Your code</code> and <code>//MARK:- End of your code</code>.</li>
+<li>In some hooks, what Foundation does after your code: display its dialog, or 4D's editor when <code>$option_b</code> is True. It runs only while <code>$doAction_b</code> is True, so set it to False in your code to do something else instead, such as show your own dialog.</li>
+</ol>
+<p>Write only between the markers. Foundation may update everything else in a later release; see &quot;When Foundation updates a hook&quot; below.</p>
 <h2 id="shell">Shell</h2>
 <div class="table-wrap">
 <table class="provenance">
@@ -80,12 +93,12 @@
 <tr><td><code>Fnd_Hook_Shell_Startup</code></td><td>after setup, while the startup dialog shows</td><td>your own startup code: number formats, defaults, opening a first window</td></tr>
 <tr><td><code>Fnd_Hook_Shell_InitPlugins</code></td><td>at startup, single-user and server</td><td>activate plugins</td></tr>
 <tr><td><code>Fnd_Hook_Shell_VirtualStructure</code></td><td>at startup</td><td>give tables and fields the names the user should see (<code>Fnd_VS_*</code>)</td></tr>
-<tr><td><code>Fnd_Hook_Shell_NavPalette</code></td><td>each time the palette is built</td><td><code>Fnd_Nav_AddButtonTable(-&gt;[Table]; …)</code> per table, <code>Fnd_Nav_AddButtonMethod(&quot;method&quot;; &quot;label&quot;; …)</code> per command, then <code>Fnd_Nav_Display</code></td></tr>
+<tr><td><code>Fnd_Hook_Shell_NavPalette</code></td><td>each time the palette is built</td><td><code>Fnd_Nav_AddButtonTable(-&gt;[Table]; …)</code> per table, <code>Fnd_Nav_AddButtonMethod(&quot;method&quot;; &quot;label&quot;; …)</code> per command; Foundation then displays the palette</td></tr>
 <tr><td><code>Fnd_Hook_Shell_OpenTable</code></td><td>before the Open Table dialog</td><td>restrict or reorder the tables offered</td></tr>
-<tr><td><code>Fnd_Hook_Shell_Find</code></td><td>before the Find dialog</td><td><code>Fnd_Find_AddItem</code> the fields to offer for the current table</td></tr>
-<tr><td><code>Fnd_Hook_Shell_Sort</code></td><td>before the Sort dialog</td><td>the fields to offer, likewise</td></tr>
-<tr><td><code>Fnd_Hook_Shell_QueryEditor</code></td><td>from the Query Editor command</td><td>display a query editor for the current table; Foundation first syncs the list window's selection</td></tr>
-<tr><td><code>Fnd_Hook_Shell_ModifyRecords</code></td><td>from the Modify Records command</td><td>show your own batch-change dialog</td></tr>
+<tr><td><code>Fnd_Hook_Shell_Find</code></td><td>from the Find command</td><td>add the fields to offer for <code>$currentTable_ptr</code> (<code>Fnd_Find_AddField</code>, <code>Fnd_Find_AddMultiField</code>, <code>Fnd_Find_AddCustom</code>); Foundation then displays its Find dialog, or 4D's Query Editor when <code>$option_b</code></td></tr>
+<tr><td><code>Fnd_Hook_Shell_Sort</code></td><td>from the Sort command</td><td>the fields to offer, likewise; Foundation then displays its Sort dialog, or 4D's Order By editor when <code>$option_b</code></td></tr>
+<tr><td><code>Fnd_Hook_Shell_QueryEditor</code></td><td>from the Query Editor command</td><td>anything to do first; Foundation then displays 4D's Query Editor for <code>$currentTable_ptr</code>, or its own Find dialog when <code>$option_b</code>. It syncs the list window's selection before calling the hook</td></tr>
+<tr><td><code>Fnd_Hook_Shell_ModifyRecords</code></td><td>from the Modify Records command</td><td>anything to do first; Foundation then displays its Modify Records dialog. To show your own batch-change dialog instead, set <code>$doAction_b</code> to False</td></tr>
 <tr><td><code>Fnd_Hook_Shell_Print</code></td><td>from Print</td><td>your own print dialog or report</td></tr>
 <tr><td><code>Fnd_Hook_Shell_Administration</code></td><td>from Administration</td><td>your own admin dialog</td></tr>
 <tr><td><code>Fnd_Hook_Shell_SpecialFunctions</code></td><td>from Special Functions</td><td><code>Fnd_List_AddItem</code> your own commands to its list</td></tr>
@@ -139,8 +152,24 @@
 </table>
 </div>
 <p>Each of these is a few lines. If you delete one, delete its <code>Compiler_Fnd_Host_*</code> method too; Foundation recreates both.</p>
-<h2 id="when-a-hooks-signature-changes">When a hook's signature changes</h2>
-<p>Foundation compares an existing hook's declared parameters with the ones it now passes (interpreted hosts only) and reports a mismatch at startup rather than rewriting your code. <code>Release/UPGRADING.md</code> lists every such change by release.</p>
+<h2 id="when-foundation-updates-a-hook">When Foundation updates a hook</h2>
+<p>Each release may bring new hook templates. In an interpreted host, when Foundation starts:</p>
+<ul>
+<li><strong>A hook you never edited</strong> is offered for replacement by the installer and replaced when you choose Install.</li>
+<li><strong>A hook holding your own code</strong> is never changed without you. It is listed in the <strong>Review hook methods</strong> window: your code on the left, and on the right Foundation's new template with your lines moved between the markers. For each hook choose:
+<ul>
+<li><strong>Keep My Version</strong>: leave it as it is. You are not asked again until its template changes.</li>
+<li><strong>Update</strong>: write the right-hand side when you click OK.</li>
+<li><strong>Update and Edit</strong>: write it at once and open it in the Method Editor, so you can check it. Cancel does not undo this.</li>
+</ul></li>
+</ul>
+<p>If you had changed Foundation's own lines, the proposal holds your whole method between the markers, commented out, and Update is unavailable: move your code by hand. Every method is backed up before it is written, in the Foundation Backups folder of your database, for 30 days. <code>Fnd_Dev_HookReview</code> reopens the window.</p>
+<ul>
+<li><strong>A hook whose parameters no longer match</strong> what Foundation passes is reported at startup, not rewritten; update its <code>#DECLARE</code> yourself. <code>Release/UPGRADING.md</code> lists every such change by release.</li>
+</ul>
+<p>Check what the window proposes before accepting it, above all when the hook came from an older Foundation: a line of yours may be duplicated, or may now run before or after Foundation's own code in a different order.</p>
+<p>Host methods are different, because they hold no code of yours: one whose parameters are out of date is rewritten without asking, with the previous code kept below it as a comment, since the host would not compile otherwise.</p>
+<p>A compiled host, a server and a remote client are never changed.</p>
 
 </main>
 

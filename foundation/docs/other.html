@@ -56,6 +56,7 @@
 		<li><a href="/docs/file.html">Fnd_File</a></li>
 		<li><a href="/docs/find.html">Fnd_Find</a></li>
 		<li><a href="/docs/gen.html">Fnd_Gen</a></li>
+		<li><a href="/docs/incl.html">Fnd_Incl</a></li>
 		<li><a href="/docs/io.html">Fnd_IO</a></li>
 		<li><a href="/docs/list.html">Fnd_List</a></li>
 		<li><a href="/docs/loc.html">Fnd_Loc</a></li>
@@ -106,6 +107,7 @@
 		<li><a href="#Request2">Request2</a></li>
 		<li><a href="#SelfStart">SelfStart</a></li>
 		<li><a href="#SetMenuBar">SetMenuBar</a></li>
+		<li><a href="#Test_Fnd_Incl">Test_Fnd_Incl</a></li>
 		<li><a href="#UTIL_CodeAvailable">UTIL_CodeAvailable</a></li>
 		<li><a href="#YesNoCancel">YesNoCancel</a></li>
 	</ul>
@@ -116,7 +118,7 @@
 
 <h1>Other shared methods</h1>
 
-<p>20 shared methods.</p>
+<p>21 shared methods.</p>
 
 <ul class="jump">
 <li><a href="#Alert2">Alert2</a></li>
@@ -137,6 +139,7 @@
 <li><a href="#Request2">Request2</a></li>
 <li><a href="#SelfStart">SelfStart</a></li>
 <li><a href="#SetMenuBar">SetMenuBar</a></li>
+<li><a href="#Test_Fnd_Incl">Test_Fnd_Incl</a></li>
 <li><a href="#UTIL_CodeAvailable">UTIL_CodeAvailable</a></li>
 <li><a href="#YesNoCancel">YesNoCancel</a></li>
 </ul>
@@ -381,6 +384,14 @@
 <tr><td><code>ignoredParameter</code></td><td>Longint</td><td>in</td><td>An ignored parameter</td></tr>
 </tbody>
 </table>
+</section>
+
+<section class="method" id="Test_Fnd_Incl">
+<h2><a href="#Test_Fnd_Incl">Test_Fnd_Incl</a></h2>
+<p class="syntax"><code>Test_Fnd_Incl</code></p>
+<p>Unit tests for the Fnd_Incl module: what needs no window. Run from the IDE, or headlessly through Fnd_FCS_TestRunner.</p>
+<p>The tests find their tables in the datastore rather than naming them, so they run in Foundation, whose one table has no relations, and in a host with relations such as MockData, where the relation tests run too. Shared so a host's watcher can run it.</p>
+<p class="noparams">No parameters.</p>
 </section>
 
 <section class="method" id="UTIL_CodeAvailable">

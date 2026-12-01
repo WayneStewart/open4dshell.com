@@ -56,6 +56,7 @@
 		<li><a href="/docs/file.html">Fnd_File</a></li>
 		<li><a href="/docs/find.html">Fnd_Find</a></li>
 		<li><a href="/docs/gen.html">Fnd_Gen</a></li>
+		<li><a href="/docs/incl.html">Fnd_Incl</a></li>
 		<li><a href="/docs/io.html">Fnd_IO</a></li>
 		<li><a href="/docs/list.html">Fnd_List</a></li>
 		<li><a href="/docs/loc.html">Fnd_Loc</a></li>
@@ -90,6 +91,7 @@
 	<ul class="nav methods">
 		<li><a href="#Fnd_Dev_CompilerCheck">Fnd_Dev_CompilerCheck</a></li>
 		<li><a href="#Fnd_Dev_ConvertOnValidate">Fnd_Dev_ConvertOnValidate</a></li>
+		<li><a href="#Fnd_Dev_HookReview">Fnd_Dev_HookReview</a></li>
 		<li><a href="#Fnd_Dev_ResizeDesignWindows">Fnd_Dev_ResizeDesignWindows</a></li>
 		<li><a href="#Fnd_Dev_SanityCheck">Fnd_Dev_SanityCheck</a></li>
 		<li><a href="#Fnd_Dev_SchedStart">Fnd_Dev_SchedStart</a></li>
@@ -104,11 +106,12 @@
 
 <h1>Fnd_Dev</h1>
 
-<p>8 shared methods.</p>
+<p>9 shared methods.</p>
 
 <ul class="jump">
 <li><a href="#Fnd_Dev_CompilerCheck">Fnd_Dev_CompilerCheck</a></li>
 <li><a href="#Fnd_Dev_ConvertOnValidate">Fnd_Dev_ConvertOnValidate</a></li>
+<li><a href="#Fnd_Dev_HookReview">Fnd_Dev_HookReview</a></li>
 <li><a href="#Fnd_Dev_ResizeDesignWindows">Fnd_Dev_ResizeDesignWindows</a></li>
 <li><a href="#Fnd_Dev_SanityCheck">Fnd_Dev_SanityCheck</a></li>
 <li><a href="#Fnd_Dev_SchedStart">Fnd_Dev_SchedStart</a></li>
@@ -119,11 +122,17 @@
 
 <section class="method" id="Fnd_Dev_CompilerCheck">
 <h2><a href="#Fnd_Dev_CompilerCheck">Fnd_Dev_CompilerCheck</a></h2>
-<p class="syntax"><code>Fnd_Dev_CompilerCheck</code></p>
+<p class="syntax"><code>Fnd_Dev_CompilerCheck ({$projectPath_t : Text})</code></p>
 <p>Runs a syntax check of your project (Compile project with no targets) and reports the result: a summary goes to the pasteboard and an alert shows it. Holding Option (Alt on Windows) while the check finishes puts the concise rather than the indented JSON on the pasteboard.</p>
 <p>Files edited outside the 4D IDE are picked up first, so the check sees the current source.</p>
+<p>Given the path of another project's .4DProject file, checks that project instead, on this 4D's version, with 4D's own components (4D Progress and the rest) loaded for it.</p>
 <p>Interpreted mode only.</p>
-<p class="noparams">No parameters.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>projectPath</code></td><td>Text</td><td>in</td><td>Platform path of another project's .4DProject file (optional)</td></tr>
+</tbody>
+</table>
 </section>
 
 <section class="method" id="Fnd_Dev_ConvertOnValidate">
@@ -131,6 +140,14 @@
 <p class="syntax"><code>Fnd_Dev_ConvertOnValidate</code></p>
 <p>Opens a window that helps you move the code your forms run on On Validate into Fnd_Hook_IO_OnValidate, so the forms can open with DIALOG. It steps through each form method, object method and project method that handles On Validate without calling the hook, one at a time, showing the method as it is and, ready to edit, the hook and the method as they would be afterwards. Nothing is written until you click Apply; the first Apply asks whether Foundation may change your database. Originals are saved in Resources/Foundation/OnValidate-Backups when that folder's parent exists.</p>
 <p>Run it from the Execute Method dialog. Interpreted mode only, with the sources on disk.</p>
+<p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Dev_HookReview">
+<h2><a href="#Fnd_Dev_HookReview">Fnd_Dev_HookReview</a></h2>
+<p class="syntax"><code>Fnd_Dev_HookReview</code></p>
+<p>Opens the hook review window, as the installer does after an upgrade, so you can review your hook methods again without restarting. Lists every hook method holding your own code that Foundation would change, except those you chose Keep My Version for in this release. Shows an alert when there is none. Run it interpreted: in a compiled host nothing opens.</p>
+<pre><code>Fnd_Dev_HookReview</code></pre>
 <p class="noparams">No parameters.</p>
 </section>
 

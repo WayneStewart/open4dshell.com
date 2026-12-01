@@ -46,10 +46,11 @@ adds what an agent needs to work here safely.
 - `foundation/LICENSE` and `foundation/PROVENANCE.md` are verbatim copies of
   the Foundation repository's root `LICENSE` and `PROVENANCE.md`, written by
   `scripts/build-docs.mjs`. Change them there first, then rebuild.
-- The sidebar News box exists in three copies: `newsBox` in
-  `scripts/site-frame.mjs` (every generated page) and the hand-written
-  `foundation/index.html` and `foundation/start/index.html`. Change all
-  three together, newest item first, then rebuild the generated pages.
+- The sidebar News and Support boxes exist in four copies: `newsBox` and
+  `supportBox` in `scripts/site-frame.mjs` (every generated page) and the
+  hand-written `foundation/index.html`, `foundation/start/index.html` and
+  `foundation/install/index.html`. Change all four together, newest News
+  item first (three items), then rebuild the generated pages.
 - Each release: add it to `releases.json`, add a News item linking to its
   Upgrading section, update the version on the home and Getting started
   pages, and rebuild the guide and docs from f6.
@@ -143,9 +144,10 @@ learning resource for Foundation, and that design is still open.
 
 ## Open items (as at 2026-11-01)
 
-- On 1 December 2026: change the beta wording on `foundation/index.html`
-  and `www/index.html` to the public release, link the public repository,
-  and rebuild `foundation/docs/` from the release tag.
+- Foundation 6.0.0 (1 December 2026): release wording, News, Support box
+  (Foundation-Shell Issues and the 4D forum), download page and the three
+  generated outputs are committed locally; they go live with the push
+  that follows Foundation-Shell turning public (cut-over step B11).
 - Apex `open4dshell.com` serves the site directly; a Cloudflare redirect
   rule to `www` is still to be added (zone Rules → Redirect Rules).
 - `wayne@open4dshell.com` needs Google Workspace activation of the alias

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fnd_Incl — Foundation Developer Reference</title>
+<meta name="description" content="Shared methods of Foundation's Fnd_Incl module.">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+
+<header class="masthead">
+	<a class="wordmark" href="/">Foundation</a>
+	<span class="edition">6</span>
+</header>
+
+<nav class="tabs" aria-label="Site">
+	<ul>
+		<li><a href="/">Home</a></li>
+		<li><a href="/start/">Getting started</a></li>
+		<li><a href="/guide/">Guide</a></li>
+		<li><a href="/docs/" aria-current="page">Docs</a></li>
+		<li><a href="/download/">Download</a></li>
+		<li><a href="/licence/">Licence</a></li>
+		<li><a href="#contact">Contact</a></li>
+	</ul>
+</nav>
+
+<div class="frame">
+
+<aside class="sidebar">
+	<section class="box">
+	<h2>Reference</h2>
+	<ul class="nav">
+		<li><a href="/docs/">Contents</a></li>
+		<li><a href="/docs/all.html">All methods</a></li>
+		<li><a href="/docs/classes.html">Classes</a></li>
+		<li><a href="/docs/history.html">History</a></li>
+	</ul>
+	</section>
+	<section class="box">
+	<h2>Modules</h2>
+	<ul class="nav">
+		<li><a href="/docs/art.html">Fnd_Art</a></li>
+		<li><a href="/docs/bttn.html">Fnd_Bttn</a></li>
+		<li><a href="/docs/cmpt.html">Fnd_Cmpt</a></li>
+		<li><a href="/docs/data.html">Fnd_Data</a></li>
+		<li><a href="/docs/date.html">Fnd_Date</a></li>
+		<li><a href="/docs/dev.html">Fnd_Dev</a></li>
+		<li><a href="/docs/dict.html">Fnd_Dict</a></li>
+		<li><a href="/docs/dlg.html">Fnd_Dlg</a></li>
+		<li><a href="/docs/ext.html">Fnd_Ext</a></li>
+		<li><a href="/docs/fcs.html">Fnd_FCS</a></li>
+		<li><a href="/docs/file.html">Fnd_File</a></li>
+		<li><a href="/docs/find.html">Fnd_Find</a></li>
+		<li><a href="/docs/gen.html">Fnd_Gen</a></li>
+		<li><a href="/docs/incl.html" aria-current="page">Fnd_Incl</a></li>
+		<li><a href="/docs/io.html">Fnd_IO</a></li>
+		<li><a href="/docs/list.html">Fnd_List</a></li>
+		<li><a href="/docs/loc.html">Fnd_Loc</a></li>
+		<li><a href="/docs/log.html">Fnd_Log</a></li>
+		<li><a href="/docs/menu.html">Fnd_Menu</a></li>
+		<li><a href="/docs/msg.html">Fnd_Msg</a></li>
+		<li><a href="/docs/nav.html">Fnd_Nav</a></li>
+		<li><a href="/docs/obj.html">Fnd_Obj</a></li>
+		<li><a href="/docs/out.html">Fnd_Out</a></li>
+		<li><a href="/docs/pref.html">Fnd_Pref</a></li>
+		<li><a href="/docs/prnt.html">Fnd_Prnt</a></li>
+		<li><a href="/docs/pswd.html">Fnd_Pswd</a></li>
+		<li><a href="/docs/rec.html">Fnd_Rec</a></li>
+		<li><a href="/docs/reg.html">Fnd_Reg</a></li>
+		<li><a href="/docs/regg.html">Fnd_RegG</a></li>
+		<li><a href="/docs/reltd.html">Fnd_Reltd</a></li>
+		<li><a href="/docs/shell.html">Fnd_Shell</a></li>
+		<li><a href="/docs/sort.html">Fnd_Sort</a></li>
+		<li><a href="/docs/sqno.html">Fnd_SqNo</a></li>
+		<li><a href="/docs/svg.html">Fnd_SVG</a></li>
+		<li><a href="/docs/tbl.html">Fnd_Tbl</a></li>
+		<li><a href="/docs/test.html">Fnd_Test</a></li>
+		<li><a href="/docs/text.html">Fnd_Text</a></li>
+		<li><a href="/docs/tlbr.html">Fnd_Tlbr</a></li>
+		<li><a href="/docs/vs.html">Fnd_VS</a></li>
+		<li><a href="/docs/wnd.html">Fnd_Wnd</a></li>
+		<li><a href="/docs/other.html">Other shared methods</a></li>
+	</ul>
+	</section>
+	<section class="box">
+	<h2>Fnd_Incl</h2>
+	<ul class="nav methods">
+		<li><a href="#Fnd_Incl_AddColumn">Fnd_Incl_AddColumn</a></li>
+		<li><a href="#Fnd_Incl_AddColumnIn">Fnd_Incl_AddColumnIn</a></li>
+		<li><a href="#Fnd_Incl_AddRow">Fnd_Incl_AddRow</a></li>
+		<li><a href="#Fnd_Incl_Attach">Fnd_Incl_Attach</a></li>
+		<li><a href="#Fnd_Incl_AttachIn">Fnd_Incl_AttachIn</a></li>
+		<li><a href="#Fnd_Incl_AttachPending">Fnd_Incl_AttachPending</a></li>
+		<li><a href="#Fnd_Incl_ButtonMethod">Fnd_Incl_ButtonMethod</a></li>
+		<li><a href="#Fnd_Incl_DeleteRow">Fnd_Incl_DeleteRow</a></li>
+		<li><a href="#Fnd_Incl_EditRow">Fnd_Incl_EditRow</a></li>
+		<li><a href="#Fnd_Incl_FillLastColumn">Fnd_Incl_FillLastColumn</a></li>
+		<li><a href="#Fnd_Incl_FilterHide">Fnd_Incl_FilterHide</a></li>
+		<li><a href="#Fnd_Incl_FilterMethod">Fnd_Incl_FilterMethod</a></li>
+		<li><a href="#Fnd_Incl_Info">Fnd_Incl_Info</a></li>
+		<li><a href="#Fnd_Incl_List">Fnd_Incl_List</a></li>
+		<li><a href="#Fnd_Incl_ListBoxMethod">Fnd_Incl_ListBoxMethod</a></li>
+		<li><a href="#Fnd_Incl_Load">Fnd_Incl_Load</a></li>
+		<li><a href="#Fnd_Incl_Update">Fnd_Incl_Update</a></li>
+	</ul>
+	</section>
+</aside>
+
+<main class="panel">
+
+<h1>Fnd_Incl</h1>
+
+<p>17 shared methods.</p>
+
+<ul class="jump">
+<li><a href="#Fnd_Incl_AddColumn">Fnd_Incl_AddColumn</a></li>
+<li><a href="#Fnd_Incl_AddColumnIn">Fnd_Incl_AddColumnIn</a></li>
+<li><a href="#Fnd_Incl_AddRow">Fnd_Incl_AddRow</a></li>
+<li><a href="#Fnd_Incl_Attach">Fnd_Incl_Attach</a></li>
+<li><a href="#Fnd_Incl_AttachIn">Fnd_Incl_AttachIn</a></li>
+<li><a href="#Fnd_Incl_AttachPending">Fnd_Incl_AttachPending</a></li>
+<li><a href="#Fnd_Incl_ButtonMethod">Fnd_Incl_ButtonMethod</a></li>
+<li><a href="#Fnd_Incl_DeleteRow">Fnd_Incl_DeleteRow</a></li>
+<li><a href="#Fnd_Incl_EditRow">Fnd_Incl_EditRow</a></li>
+<li><a href="#Fnd_Incl_FillLastColumn">Fnd_Incl_FillLastColumn</a></li>
+<li><a href="#Fnd_Incl_FilterHide">Fnd_Incl_FilterHide</a></li>
+<li><a href="#Fnd_Incl_FilterMethod">Fnd_Incl_FilterMethod</a></li>
+<li><a href="#Fnd_Incl_Info">Fnd_Incl_Info</a></li>
+<li><a href="#Fnd_Incl_List">Fnd_Incl_List</a></li>
+<li><a href="#Fnd_Incl_ListBoxMethod">Fnd_Incl_ListBoxMethod</a></li>
+<li><a href="#Fnd_Incl_Load">Fnd_Incl_Load</a></li>
+<li><a href="#Fnd_Incl_Update">Fnd_Incl_Update</a></li>
+</ul>
+
+<section class="method" id="Fnd_Incl_AddColumn">
+<h2><a href="#Fnd_Incl_AddColumn">Fnd_Incl_AddColumn</a></h2>
+<p class="syntax"><code>Fnd_Incl_AddColumn ($list_t : Text; $field_v : Variant {; $width_i : Integer {; $header_t : Text {; $alignment_i : Integer {; $format_t : Text {; $enterable_b : Boolean}}}}})</code></p>
+<p>Adds a column to an included list, after Fnd_Incl_Attach. A column already in the list is left as it is, so the same calls can run at On Load for every record.</p>
+<p>The field is one of:</p>
+<ul>
+<li>a field pointer from the children's table;</li>
+<li>an attribute path as text, from the children's dataclass, which may cross a</li>
+</ul>
+<p>relation (&quot;project.name&quot;);</p>
+<ul>
+<li>an object using Fnd_Out_AddField's fo_* properties, plus fo_enterable.</li>
+</ul>
+<p>Header, width, alignment and format default by type, as Fnd_Out_AddField's do. A width of 0 uses the default. The last column widens to fill the listbox; columns wider than the listbox scroll sideways. Where the user has a saved layout for the list, the column takes the saved width and its place in the saved order.</p>
+<p>Only a column of the children's own attribute can be enterable: one across a relation or a formula is always read-only, as is every column of a self-join.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name: its subform container's object name</td></tr>
+<tr><td><code>field</code></td><td>Variant</td><td>in</td><td>A field pointer, an attribute path or an fo_* object</td></tr>
+<tr><td><code>width</code></td><td>Integer</td><td>in</td><td>The column width (optional)</td></tr>
+<tr><td><code>header</code></td><td>Text</td><td>in</td><td>The column header (optional)</td></tr>
+<tr><td><code>alignment</code></td><td>Integer</td><td>in</td><td>The alignment: Align left, Align center or Align right (optional)</td></tr>
+<tr><td><code>format</code></td><td>Text</td><td>in</td><td>The display format; String(&lt;constant&gt;) for a date, time or picture (optional)</td></tr>
+<tr><td><code>enterable</code></td><td>Boolean</td><td>in</td><td>Can the column be typed into? (optional)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_AddColumnIn">
+<h2><a href="#Fnd_Incl_AddColumnIn">Fnd_Incl_AddColumnIn</a></h2>
+<p class="syntax"><code>Fnd_Incl_AddColumnIn ($list_t : Text; $field_v : Variant; $given_o : Object)</code></p>
+<p>The part of Fnd_Incl_AddColumn that runs in the list's subform: resolves the column, places and sizes it from the user's saved layout, and inserts it. A column already in the list is left as it is. Shared only because EXECUTE METHOD IN SUBFORM requires it.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name</td></tr>
+<tr><td><code>field</code></td><td>Variant</td><td>in</td><td>A field pointer, an attribute path or an fo_* object</td></tr>
+<tr><td><code>given</code></td><td>Object</td><td>in</td><td>width, header, alignment, format and enterable, those given</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_AddRow">
+<h2><a href="#Fnd_Incl_AddRow">Fnd_Incl_AddRow</a></h2>
+<p class="syntax"><code>Fnd_Incl_AddRow ($list_t : Text)</code></p>
+<p>What an included list's Add button does, callable from code too.</p>
+<p>On a list with an enterable column, creates the child in place, linked to the form's current record, calls the list's onAddRow (False drops it), saves it, shows it at the end of the list until the list is next sorted, and puts the cursor in its first enterable cell. On a list without one, opens a new child, linked the same way, in its input form, in a modal window in front: that is how a new row opens whatever the list's open option, so the link can be set before the form shows. Option-click (Alt-click) on the Add button does the other one; where there is no other (the children's table has no input form), it is ignored.</p>
+<p>Rows cannot be added to a self-join, or to a list attached across more than one relation. A record that is not saved yet has to have its key assigned (at On Load) before rows can be added to it from code; its Add button is greyed.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name: its subform container's object name</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_Attach">
+<h2><a href="#Fnd_Incl_Attach">Fnd_Incl_Attach</a></h2>
+<p class="syntax"><code>Fnd_Incl_Attach ($list_t : Text; $relation_t : Text {; $columns_c : Collection {; $options_o : Object}})</code></p>
+<p>Shows the children of an input form's current record in an included list, and fills it. Call it at On Load, which runs again for every record the navigation shows.</p>
+<p>The list is a subform container on the form, named as the list, whose subform is Foundation's Fnd_Incl_List and whose expression type is Object, with no expression of its own: Fnd_Incl gives it one. Nothing else goes on the form for it.</p>
+<pre><code>Fnd_Incl_Attach(&quot;Employee-Assignments&quot;; &quot;assignment&quot;)
+Fnd_Incl_AddColumn(&quot;Employee-Assignments&quot;; -&gt;[Assignment]role; 120)
+Fnd_Incl_AddColumn(&quot;Employee-Assignments&quot;; &quot;project.name&quot;; 170; &quot;Project&quot;)</code></pre>
+<p>Attaching the same list to the same relation path again only reloads it: its columns, their widths and order, and the user's sort carry to the next record, and are saved on this machine for the next session. Attaching it to another path (a tab control refilling one list) rebuilds the columns.</p>
+<p>Columns may be given here as a collection, each entry what Fnd_Incl_AddColumn takes as its field. Options:</p>
+<pre><code>orderBy       Text  ORDA order string for the first sort; header clicks take over
+open          Text  How rows open: &quot;process&quot; (a process of their own), &quot;modal&quot; (a
+modal window in front, in this process, inside any transaction it
+is in) or &quot;none&quot;. Unset: modal while the process is in a
+transaction, otherwise a process of their own
+buttons       Text  The buttons to show under the list, any of &quot;add edit delete&quot;
+onCellChange  Text  Host method called before a changed cell is saved
+onAddRow      Text  Host method called with a new row before its first save
+onDeleteRow   Text  Host method called with a row before it is deleted
+onSaveError   Text  Host method called when a save, an add or a delete fails</code></pre>
+<p>A list of the form's own table is read-only and its rows never open, as one of them may be the record being edited.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The subform container's object name</td></tr>
+<tr><td><code>relation</code></td><td>Text</td><td>in</td><td>The relation path from the form's table, such as &quot;assignment&quot; or &quot;invoice.lineItem&quot;</td></tr>
+<tr><td><code>columns</code></td><td>Collection</td><td>in</td><td>The columns (optional)</td></tr>
+<tr><td><code>options</code></td><td>Object</td><td>in</td><td>The options (optional)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_AttachIn">
+<h2><a href="#Fnd_Incl_AttachIn">Fnd_Incl_AttachIn</a></h2>
+<p class="syntax"><code>Fnd_Incl_AttachIn ($list_t : Text; $new_b : Boolean; $columns_c : Collection)</code></p>
+<p>The part of Fnd_Incl_Attach that runs in the list's subform, Fnd_Incl_List, whose Form is the list's state: sets up the listbox, puts its columns back or clears them for a new relation, adds the given columns, shows the buttons the options name, and fills the list. Shared only because EXECUTE METHOD IN SUBFORM requires it.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name</td></tr>
+<tr><td><code>new</code></td><td>Boolean</td><td>in</td><td>True for a new list or a new relation path</td></tr>
+<tr><td><code>columns</code></td><td>Collection</td><td>in</td><td>The columns given to Fnd_Incl_Attach, or Null</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_AttachPending">
+<h2><a href="#Fnd_Incl_AttachPending">Fnd_Incl_AttachPending</a></h2>
+<p class="syntax"><code>Fnd_Incl_AttachPending ({$list_t : Text})</code></p>
+<p>Finishes attaching an included list whose subform was on a page not shown when Fnd_Incl_Attach ran: sets the list up, adds the columns given to Fnd_Incl_Attach and Fnd_Incl_AddColumn meanwhile, and fills it. With no list named, does that for every list on the input form that is waiting. Called by Fnd_IO_InputFormMethod when the form changes page, and by the subform's form method when it loads. Shared only because EXECUTE METHOD IN SUBFORM requires it.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name (optional)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_ButtonMethod">
+<h2><a href="#Fnd_Incl_ButtonMethod">Fnd_Incl_ButtonMethod</a></h2>
+<p class="syntax"><code>Fnd_Incl_ButtonMethod</code></p>
+<p>The object method of an included list's buttons. Call it, alone, from the button's object method. The button's name says which list and what it does: &lt;list&gt;-Add adds a row (Fnd_Incl_AddRow), &lt;list&gt;-Edit opens the highlighted row (Fnd_Incl_EditRow) and &lt;list&gt;-Delete deletes the highlighted rows (Fnd_Incl_DeleteRow). Fnd_Incl enables and greys the buttons as the highlighted rows change.</p>
+<p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Incl_DeleteRow">
+<h2><a href="#Fnd_Incl_DeleteRow">Fnd_Incl_DeleteRow</a></h2>
+<p class="syntax"><code>Fnd_Incl_DeleteRow ($list_t : Text)</code></p>
+<p>What an included list's Delete button does, callable from code too. Asks once, through Fnd_Dlg, to delete the highlighted rows (or, with none highlighted, the row under the cursor). Then for each row calls the list's onDeleteRow, which can refuse it, and deletes it. A failed delete goes to the list's onSaveError, or an alert. The list reloads. Rows of a self-join are never deleted.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name: its subform container's object name</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_EditRow">
+<h2><a href="#Fnd_Incl_EditRow">Fnd_Incl_EditRow</a></h2>
+<p class="syntax"><code>Fnd_Incl_EditRow ($list_t : Text)</code></p>
+<p>What an included list's Edit button does: opens the row under the cursor, or the first highlighted row, as a double-click does. Nothing happens when no row is highlighted or the list's rows do not open.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name: its subform container's object name</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_FillLastColumn">
+<h2><a href="#Fnd_Incl_FillLastColumn">Fnd_Incl_FillLastColumn</a></h2>
+<p class="syntax"><code>Fnd_Incl_FillLastColumn ({$list_t : Text})</code></p>
+<p>Lays an included list's columns out against the listbox's current width: every column gets its own width, and the last is widened by whatever space is left, so the columns reach the right edge. When they don't fit, nothing is squeezed: the listbox scrolls sideways. With no list named, lays out every list attached to the form.</p>
+<p>The stretched width of the last column is never recorded as its own.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name: its subform container's object name (optional)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_FilterHide">
+<h2><a href="#Fnd_Incl_FilterHide">Fnd_Incl_FilterHide</a></h2>
+<p class="syntax"><code>Fnd_Incl_FilterHide ({$list_t : Text})</code></p>
+<p>Hides an included list's filter panel and clears its filter, reloading the list when the filter was narrowing it. With no list named, does that for every list on the input form, as when the form changes page. Called by the panel's close glyph, by Fnd_Incl_FilterShow and Fnd_Incl_AttachIn, and by Fnd_IO_InputFormMethod. Shared only because EXECUTE METHOD IN SUBFORM requires it.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name (optional)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_FilterMethod">
+<h2><a href="#Fnd_Incl_FilterMethod">Fnd_Incl_FilterMethod</a></h2>
+<p class="syntax"><code>Fnd_Incl_FilterMethod</code></p>
+<p>The object method of the filter panel's objects in the list's subform, Fnd_Incl_List: the operator button, the text, number and date fields, and the close glyph.</p>
+<p>Text filters as it is typed. A number or a date applies on Return or Enter, or when the field is left after a change. Choosing an operator applies it at once.</p>
+<p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Incl_Info">
+<h2><a href="#Fnd_Incl_Info">Fnd_Incl_Info</a></h2>
+<p class="syntax"><code>Fnd_Incl_Info ($request_t : Text) --&gt; $reply_t : Text</code></p>
+<p>Returns requested information. See the Fnd_Gen_ComponentInfo method for more information.</p>
+<p>Responds to: • version - what version. • name - the name of the module.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>request</code></td><td>Text</td><td>in</td><td>Info desired</td></tr>
+<tr><td><code>Result</code></td><td>Text</td><td>out</td><td>Response</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_List">
+<h2><a href="#Fnd_Incl_List">Fnd_Incl_List</a></h2>
+<p class="syntax"><code>Fnd_Incl_List ($list_t : Text) --&gt; $state_o : Object</code></p>
+<p>Returns the state of an included list on the current form, or Null when no list of that name is attached. The object is the list's own, so it is always current; treat it as read-only. Its properties:</p>
+<pre><code>records      Entity selection  The rows shown, after sort
+highlighted  Entity selection  The highlighted rows
+currentItem  Entity            The row under the cursor, or Null
+position     Integer           Its row number, 0 if none
+relation     Text              The relation path the list is attached to
+list         Text              The list's name</code></pre>
+<p>It is the Form of the list's subform, Fnd_Incl_List, whose listbox binds to it.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name: its subform container's object name</td></tr>
+<tr><td><code>Result</code></td><td>Object</td><td>out</td><td>The list's state, or Null</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_ListBoxMethod">
+<h2><a href="#Fnd_Incl_ListBoxMethod">Fnd_Incl_ListBoxMethod</a></h2>
+<p class="syntax"><code>Fnd_Incl_ListBoxMethod</code></p>
+<p>The object method of an included listbox. Call it, alone, from the listbox's object method. A double-click opens the row; the list's buttons follow the highlighted rows; a header click sorts on that column; an Option-click (Alt-click) on a header shows the filter panel over it; a changed cell is saved as it is left (Fnd_Incl_CellChanged); the user's sort, column widths and column order are kept for the next record. Fnd_Incl_Attach turns these events on, whatever the form's JSON lists.</p>
+<p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Incl_Load">
+<h2><a href="#Fnd_Incl_Load">Fnd_Incl_Load</a></h2>
+<p class="syntax"><code>Fnd_Incl_Load ($list_t : Text)</code></p>
+<p>Fills an attached list with the current record's children, narrowed by the list's filter and in its sort order, draws the sort arrow, and highlights again the rows that were highlighted and are still there. A new, unsaved record has no children.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name: its subform container's object name</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Incl_Update">
+<h2><a href="#Fnd_Incl_Update">Fnd_Incl_Update</a></h2>
+<p class="syntax"><code>Fnd_Incl_Update ({$list_t : Text})</code></p>
+<p>Reloads an included list, or every list attached on the current form, keeping the highlighted rows and the sort. Foundation does this when the input window is activated; call it after changing children from code.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>list</code></td><td>Text</td><td>in</td><td>The list's name: its subform container's object name (optional: every list when omitted)</td></tr>
+</tbody>
+</table>
+</section>
+
+</main>
+
+</div>
+
+<footer class="colophon">
+	<p>Copyright &copy; 1993–2008 Dave Batton<br>
+	Copyright &copy; 2008–2026 Walt Nelson<br>
+	Copyright &copy; 2026 Wayne Stewart</p>
+	<p>Released under the <a href="/licence/">MIT licence</a>.</p>
+	<p id="contact">Contact: <a href="mailto:wayne@4dtoday.com">wayne@4dtoday.com</a></p>
+</footer>
+
+</body>
+</html>

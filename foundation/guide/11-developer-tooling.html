@@ -59,8 +59,10 @@
 	</section>
 	<section class="box">
 		<h2>Support</h2>
-		<p><a href="https://github.com/open4dshell/Foundation-Product-Sales/issues">Issues</a>
-		in Foundation Product Sales (beta testers).</p>
+		<p>Report problems in the
+		<a href="https://github.com/open4dshell/Foundation-Shell/issues">Issues</a>
+		of the Foundation repository; questions and discussion on the
+		<a href="https://discuss.4d.com">4D forum</a>.</p>
 		<p>Email: see <a href="#contact">contact</a>.</p>
 	</section>
 </aside>
@@ -104,7 +106,7 @@
 <thead><tr><th scope="col">Folder</th><th scope="col">Holds</th><th scope="col">Why</th></tr></thead>
 <tbody>
 <tr><td><code>Fnd_FCS</code></td><td>the twenty-four methods that are general 4D development tooling: the scheduler, the compile check, the test runner and harness, the documentation writers, the command-table tools, version detection</td><td>this folder is the unit that <strong>DevSync</strong> (below) copies between projects, and it pairs folders by name, so everything in it must make sense in a project that is not Foundation</td></tr>
-<tr><td><code>Fnd_FCS_Local</code></td><td><code>Fnd_FCS_BuildComponent</code>, <code>__BuildComponent</code>, <code>Fnd_FCS_Constants</code>, <code>Fnd_FCS_SuggestRestart</code>, <code>Fnd_FCS_DeveloperTools</code>, <code>Fnd_FCS_ToggleDeclarationBlocks</code>, <code>Fnd_FCS_ToggleTypingBlock</code>, <code>Fnd_FCS_ListToTextFile</code>, <code>Fnd_FCS_TrnsListToJSON</code>, <code>Compiler_DeleteThese</code>, <code>MethodExport</code></td><td>Foundation-specific: they build <em>this</em> component, write <em>its</em> constants, or are wired to its method names; a name that pairs with nothing is what keeps them from travelling</td></tr>
+<tr><td><code>Fnd_FCS_Local</code></td><td><code>Fnd_FCS_BuildComponent</code>, <code>__BuildComponent</code>, <code>Fnd_FCS_Constants</code>, <code>Fnd_FCS_SuggestRestart</code>, <code>Fnd_FCS_DeveloperTools</code>, <code>Fnd_FCS_ToggleDeclarationBlocks</code>, <code>Fnd_FCS_ToggleTypingBlock</code>, <code>Compiler_DeleteThese</code></td><td>Foundation-specific: they build <em>this</em> component, write <em>its</em> constants, or are wired to its method names; a name that pairs with nothing is what keeps them from travelling</td></tr>
 </tbody>
 </table>
 </div>
@@ -211,7 +213,6 @@ Fnd_FCS_WriteDocumentation(&quot;&quot;; True; True)   // all methods, tooltips,
 <tr><td><code>Constants_AddLong(name; value)</code>, <code>Constants_AddReal</code>, <code>Constants_AddString</code></td><td>add a constant to the current group; <code>AddString</code> with one argument uses the name as the value</td></tr>
 <tr><td><code>Constants_SaveFile</code></td><td>writes the document to <code>Resources/</code></td></tr>
 <tr><td><code>Constants__Readme</code></td><td>the module's own notes and a worked example</td></tr>
-<tr><td><code>Compiler_Constants</code></td><td>the module's typing declarations</td></tr>
 </tbody>
 </table>
 </div>
@@ -225,10 +226,7 @@ Fnd_FCS_WriteDocumentation(&quot;&quot;; True; True)   // all methods, tooltips,
 <tbody>
 <tr><td><code>Fnd_FCS_ResizeDesignWindows</code></td><td>moves and resizes every open Structure, Explorer, Method and Form window to one rectangle; Dave Batton's, from 2005, and the oldest method in the set</td></tr>
 <tr><td><code>Fnd_FCS_ConfirmListExists(name)</code></td><td>True if a list of that name is in the toolbox</td></tr>
-<tr><td><code>Fnd_FCS_ListToTextFile({name})</code></td><td>dumps a toolbox list to <code>Resources/Lists/&lt;name&gt;.txt</code>, prompting for the name if none is passed</td></tr>
-<tr><td><code>Fnd_FCS_TrnsListToJSON({name})</code></td><td>gathers a localisation key list and its <code>_EN</code>, <code>_FR</code>, … translations into one JSON object and saves it; a quick tool for inspecting the list triples of chapter 8</td></tr>
-<tr><td><code>Compiler_DeleteThese</code></td><td>a holding pen for variables and methods awaiting deletion, so they still compile while the decision is pending; also where <code>_DeleteMe</code> is declared</td></tr>
-<tr><td><code>MethodExport</code></td><td>an empty placeholder kept for its history; it once backed up method code</td></tr>
+<tr><td><code>Compiler_DeleteThese</code></td><td>declares <code>_DeleteMe</code>, the flag a method sets in its body while it waits a release for removal</td></tr>
 </tbody>
 </table>
 </div>
