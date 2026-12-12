@@ -1,6 +1,12 @@
 {
   "releases": [
     {
+      "version": "6.1.0-beta.1",
+      "date": "2026-12-12",
+      "commit": "14fc3696",
+      "folder": "https://www.dropbox.com/scl/fo/otlfknwziu8iz4x9e1n2q/ANwv-aLk6lg5Qj56sOzJDEg?rlkey=buo5btg1wsmhbbva5wvxmw2xr&dl=0"
+    },
+    {
       "version": "6.0.0",
       "date": "2026-12-01",
       "commit": "d7900ff0",
