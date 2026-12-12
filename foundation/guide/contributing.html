@@ -199,7 +199,7 @@ var $numberOfParameters_i : Integer</code></pre>
 <p>Object names are <code>prefix_name</code> (<code>btn_save</code>, <code>input_email</code>); form names are <code>Fnd_&lt;Module&gt;_&lt;Purpose&gt;</code>. Event names in <code>form.4DForm</code> must match 4D's schema exactly (<code>onAlternateClick</code>), because a wrong name fails silently. Windows open through <code>Fnd_Wnd_*</code> with the menu bar installed and register with <code>Fnd_Menu_Window_Add</code>; <code>Fnd_Art_About</code> is the model. Menus are built at runtime with <code>Fnd_List_AddItem</code>, never in <code>menus.json</code>.</p>
 <h2 id="commits-and-branches">Commits and branches</h2>
 <ul>
-<li>One branch per change, named for its ticket or subject in lower case (<code>fnd-92</code>, <code>dlg-objects</code>), from <code>main</code>.</li>
+<li>One branch per change, from <code>main</code>, named <code>&lt;issue&gt;-&lt;subject&gt;</code> in lower case (<code>12-code-editor-macros</code>); work with no Issue is named for its subject (<code>dlg-objects</code>).</li>
 <li>Commit the whole tree every time. Nothing is left uncommitted at the end of a change.</li>
 <li>The message says what changed and why in plain sentences; the ticket number goes in it, not in method headers.</li>
 <li>Do not commit <code>Data/</code>, <code>DerivedData/</code>, <code>Libraries/</code>, local preferences, caches or builds; <code>.gitignore</code> already knows them.</li>

@@ -362,7 +362,7 @@
 <h2><a href="#Fnd_SqNo_SetRecordID">Fnd_SqNo_SetRecordID</a></h2>
 <p class="syntax"><code>Fnd_SqNo_SetRecordID ({-&gt;table})</code></p>
 <p>Assigns a sequential number to the specified table's ID field. Assumes the number will not be seen by the end user, so the number can't be returned for reuse.</p>
-<p>If no table is specified, either the current form table or the trigger table will be used.</p>
+<p>If no table is specified, either the current form table or the trigger table will be used. A preemptive process has no form, so outside a trigger it must specify the table.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
 <tbody>

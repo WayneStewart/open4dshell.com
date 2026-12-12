@@ -183,7 +183,7 @@
 <h2><a href="#Fnd_Incl_AddRow">Fnd_Incl_AddRow</a></h2>
 <p class="syntax"><code>Fnd_Incl_AddRow ($list_t : Text)</code></p>
 <p>What an included list's Add button does, callable from code too.</p>
-<p>On a list with an enterable column, creates the child in place, linked to the form's current record, calls the list's onAddRow (False drops it), saves it, shows it at the end of the list until the list is next sorted, and puts the cursor in its first enterable cell. On a list without one, opens a new child, linked the same way, in its input form, in a modal window in front: that is how a new row opens whatever the list's open option, so the link can be set before the form shows. Option-click (Alt-click) on the Add button does the other one; where there is no other (the children's table has no input form), it is ignored.</p>
+<p>On a list with an enterable column, creates the child in place, linked to the form's current record, calls the list's onAddRow (False drops it), saves it, shows it at the end of the list until the list is next sorted, and puts the cursor in its first enterable cell. On a list without one, opens a new child, linked the same way, in its input form, in a modal window in front: that is how a new row opens whatever the list's open option, so the link can be set before the form shows. Option-click (Alt-click) on the Add button of a list with an enterable column opens the input form too; it makes no difference on a list without one. Where the children's table has no input form to open, the click is ignored.</p>
 <p>Rows cannot be added to a self-join, or to a list attached across more than one relation. A record that is not saved yet has to have its key assigned (at On Load) before rows can be added to it from code; its Add button is greyed.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
@@ -228,7 +228,7 @@ onSaveError   Text  Host method called when a save, an add or a delete fails</co
 <section class="method" id="Fnd_Incl_AttachIn">
 <h2><a href="#Fnd_Incl_AttachIn">Fnd_Incl_AttachIn</a></h2>
 <p class="syntax"><code>Fnd_Incl_AttachIn ($list_t : Text; $new_b : Boolean; $columns_c : Collection)</code></p>
-<p>The part of Fnd_Incl_Attach that runs in the list's subform, Fnd_Incl_List, whose Form is the list's state: sets up the listbox, puts its columns back or clears them for a new relation, adds the given columns, shows the buttons the options name, and fills the list. Shared only because EXECUTE METHOD IN SUBFORM requires it.</p>
+<p>The part of Fnd_Incl_Attach that runs in the list's subform, Fnd_Incl_List, whose Form is the list's state: sets up the listbox, puts its columns back or clears them for a new relation, adds the given columns and fills the list. Fnd_Incl_FillLastColumn places the list and its buttons. Shared only because EXECUTE METHOD IN SUBFORM requires it.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
 <tbody>
@@ -253,9 +253,15 @@ onSaveError   Text  Host method called when a save, an add or a delete fails</co
 
 <section class="method" id="Fnd_Incl_ButtonMethod">
 <h2><a href="#Fnd_Incl_ButtonMethod">Fnd_Incl_ButtonMethod</a></h2>
-<p class="syntax"><code>Fnd_Incl_ButtonMethod</code></p>
-<p>The object method of an included list's buttons. Call it, alone, from the button's object method. The button's name says which list and what it does: &lt;list&gt;-Add adds a row (Fnd_Incl_AddRow), &lt;list&gt;-Edit opens the highlighted row (Fnd_Incl_EditRow) and &lt;list&gt;-Delete deletes the highlighted rows (Fnd_Incl_DeleteRow). Fnd_Incl enables and greys the buttons as the highlighted rows change.</p>
-<p class="noparams">No parameters.</p>
+<p class="syntax"><code>Fnd_Incl_ButtonMethod ({$formEvent_o : Object})</code></p>
+<p>The object method of an included list's buttons. Call it, alone, from the button's object method. The button's name says what it does: Add adds a row (Fnd_Incl_AddRow), Edit opens the highlighted row (Fnd_Incl_EditRow) and Delete deletes the highlighted rows (Fnd_Incl_DeleteRow). Fnd_Incl enables and greys the buttons as the highlighted rows change.</p>
+<p>To test a button from code, pass the event it would receive, such as New object(&quot;code&quot;; On Clicked; &quot;objectName&quot;; &quot;Add&quot;). Call it in the list's subform, with EXECUTE METHOD IN SUBFORM: the list is the one in that subform.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>formEvent</code></td><td>Object</td><td>in</td><td>The event to act on, as FORM Event returns it; the current event if omitted (optional)</td></tr>
+</tbody>
+</table>
 </section>
 
 <section class="method" id="Fnd_Incl_DeleteRow">
@@ -285,7 +291,7 @@ onSaveError   Text  Host method called when a save, an add or a delete fails</co
 <section class="method" id="Fnd_Incl_FillLastColumn">
 <h2><a href="#Fnd_Incl_FillLastColumn">Fnd_Incl_FillLastColumn</a></h2>
 <p class="syntax"><code>Fnd_Incl_FillLastColumn ({$list_t : Text})</code></p>
-<p>Lays an included list's columns out against the listbox's current width: every column gets its own width, and the last is widened by whatever space is left, so the columns reach the right edge. When they don't fit, nothing is squeezed: the listbox scrolls sideways. With no list named, lays out every list attached to the form.</p>
+<p>Lays an included list out in its container: the buttons its options name in a row at the bottom, the listbox in the rest. Then the columns, against the listbox's width: every column gets its own width, and the last is widened by whatever space is left, so the columns reach the right edge. When they don't fit, nothing is squeezed: the listbox scrolls sideways. With no list named, lays out every list attached to the form.</p>
 <p>The stretched width of the last column is never recorded as its own.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>

@@ -103,6 +103,7 @@
 		<li><a href="#Fnd_Out_EditSelection">Fnd_Out_EditSelection</a></li>
 		<li><a href="#Fnd_Out_fieldName">Fnd_Out_fieldName</a></li>
 		<li><a href="#Fnd_Out_fieldType">Fnd_Out_fieldType</a></li>
+		<li><a href="#Fnd_Out_FitColumns">Fnd_Out_FitColumns</a></li>
 		<li><a href="#Fnd_Out_FormMethod">Fnd_Out_FormMethod</a></li>
 		<li><a href="#Fnd_Out_getPrimaryKey">Fnd_Out_getPrimaryKey</a></li>
 		<li><a href="#Fnd_Out_HideField">Fnd_Out_HideField</a></li>
@@ -118,6 +119,7 @@
 		<li><a href="#Fnd_Out_SearchRun">Fnd_Out_SearchRun</a></li>
 		<li><a href="#Fnd_Out_SynchroniseSelection">Fnd_Out_SynchroniseSelection</a></li>
 		<li><a href="#Fnd_Out_Update">Fnd_Out_Update</a></li>
+		<li><a href="#Fnd_Out_ViewOptionsShow">Fnd_Out_ViewOptionsShow</a></li>
 	</ul>
 	</section>
 </aside>
@@ -126,7 +128,7 @@
 
 <h1>Fnd_Out</h1>
 
-<p>29 shared methods.</p>
+<p>31 shared methods.</p>
 
 <ul class="jump">
 <li><a href="#Fnd_Out_Active">Fnd_Out_Active</a></li>
@@ -143,6 +145,7 @@
 <li><a href="#Fnd_Out_EditSelection">Fnd_Out_EditSelection</a></li>
 <li><a href="#Fnd_Out_fieldName">Fnd_Out_fieldName</a></li>
 <li><a href="#Fnd_Out_fieldType">Fnd_Out_fieldType</a></li>
+<li><a href="#Fnd_Out_FitColumns">Fnd_Out_FitColumns</a></li>
 <li><a href="#Fnd_Out_FormMethod">Fnd_Out_FormMethod</a></li>
 <li><a href="#Fnd_Out_getPrimaryKey">Fnd_Out_getPrimaryKey</a></li>
 <li><a href="#Fnd_Out_HideField">Fnd_Out_HideField</a></li>
@@ -158,6 +161,7 @@
 <li><a href="#Fnd_Out_SearchRun">Fnd_Out_SearchRun</a></li>
 <li><a href="#Fnd_Out_SynchroniseSelection">Fnd_Out_SynchroniseSelection</a></li>
 <li><a href="#Fnd_Out_Update">Fnd_Out_Update</a></li>
+<li><a href="#Fnd_Out_ViewOptionsShow">Fnd_Out_ViewOptionsShow</a></li>
 </ul>
 
 <section class="method" id="Fnd_Out_Active">
@@ -340,7 +344,7 @@ End if</code></pre>
 <h2><a href="#Fnd_Out_Default">Fnd_Out_Default</a></h2>
 <p class="syntax"><code>Fnd_Out_Default ($tag_t : Text {; $value_v : Variant}) --&gt; $result_v : Variant</code></p>
 <p>Developer configuration: the programmed default appearance of every list. One parameter reads the stored value (Null when none was set); two store it, last call wins, and return it. Call from the host's startup or from Fnd_Hook_IO_DisplayTable. A list opens from the form's own values, then these, then the table's Resources/Foundation/Fnd_Out/&lt;Table&gt;.json &quot;appearance&quot;, then the user's saved default and the list's own saved definition. The View Options Reset button returns to the first three.</p>
-<p>Use the constants rather than the strings: Fnd_Out_FontName (&quot;fontName&quot;) : Text : font of the columns Fnd_Out_TextSize (&quot;textSize&quot;) : Integer : text size of the columns Fnd_Out_RowHeight (&quot;rowHeight&quot;) : Integer : row height in lines Fnd_Out_RowPixels (&quot;rowPixels&quot;) : Integer : row height in pixels, outranks lines Fnd_Out_VAlign (&quot;vAlign&quot;) : Integer : vertical alignment of the cells: Align top, Align center (the default) or Align bottom. A column's own fo_vAlign outranks it Fnd_Out_Fill (&quot;fill&quot;) : Integer : background colour, as OBJECT SET RGB COLORS takes it Fnd_Out_AltFill (&quot;altFill&quot;) : Integer : alternate background colour Fnd_Out_RelationDepth (&quot;maxRelationDepth&quot;) : Integer : relations deep the palette offers Fnd_Out_MaxColumns (&quot;maxColumns&quot;) : Integer : columns of the best-guess layout Fnd_Out_AllowCustomColumns (&quot;allowCustom&quot;) : Boolean : may users add custom columns (formulas); Null, meaning True, until set Fnd_Out_AllowPublish (&quot;allowPublish&quot;) : Boolean : may users publish and delete shared layouts; Null, meaning the Designer, the Administrator and the Administration group, until set</p>
+<p>Use the constants rather than the strings: Fnd_Out_FontName (&quot;fontName&quot;) : Text : font of the columns Fnd_Out_TextSize (&quot;textSize&quot;) : Integer : text size of the columns Fnd_Out_RowHeight (&quot;rowHeight&quot;) : Integer : row height in lines Fnd_Out_RowPixels (&quot;rowPixels&quot;) : Integer : row height in pixels, outranks lines Fnd_Out_VAlign (&quot;vAlign&quot;) : Integer : vertical alignment of the cells: Align top, Align center (the default) or Align bottom. A column's own fo_vAlign outranks it Fnd_Out_SpareWidth (&quot;spareWidth&quot;) : Text : where the width left over in the window goes: Fnd_Out_SpareNone (&quot;none&quot;, the default; the space stays empty), Fnd_Out_SpareLast (&quot;last&quot;, the last visible column takes it) or Fnd_Out_SpareText (&quot;text&quot;, the widest visible text column takes it) Fnd_Out_Fill (&quot;fill&quot;) : Integer : background colour, as OBJECT SET RGB COLORS takes it Fnd_Out_AltFill (&quot;altFill&quot;) : Integer : alternate background colour Fnd_Out_RelationDepth (&quot;maxRelationDepth&quot;) : Integer : relations deep the palette offers Fnd_Out_MaxColumns (&quot;maxColumns&quot;) : Integer : columns of the best-guess layout Fnd_Out_AllowCustomColumns (&quot;allowCustom&quot;) : Boolean : may users add custom columns (formulas); Null, meaning True, until set Fnd_Out_AllowPublish (&quot;allowPublish&quot;) : Boolean : may users publish and delete shared layouts; Null, meaning the Designer, the Administrator and the Administration group, until set</p>
 <p>An unknown tag, or a value of the wrong type, raises a bug alert, stores nothing and returns Null.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
@@ -400,6 +404,18 @@ End if</code></pre>
 <tr><td><code>theFormula</code></td><td>Variant</td><td>in</td><td>A field pointer or a valid formula</td></tr>
 <tr><td><code>tableNum</code></td><td>Integer</td><td>in</td><td>The table the formula starts from (optional)</td></tr>
 <tr><td><code>Result</code></td><td>Long</td><td>out</td><td>Field Type (-1 indicates error)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Out_FitColumns">
+<h2><a href="#Fnd_Out_FitColumns">Fnd_Out_FitColumns</a></h2>
+<p class="syntax"><code>Fnd_Out_FitColumns ({$inPages_i : Integer}) Sets each visible column of the front Fnd_Out list to the width its contents need, from its header and the rows of the first few screens: the list scrolls a page at a time while it measures, then returns to where it was. A column is never narrower than its title nor wider than two-fifths of the list; picture columns keep their width. The last column fills the window as usual, and the widths are saved with the list like a dragged width.</code></p>
+<p>Called from the list window's own form, it starts at once; from anywhere else in the list's process (a menu, the host) it posts itself to that window. It finishes in later steps, so the widths are not all set on return.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>inPages</code></td><td>Integer</td><td>in</td><td>How many screens of rows to measure (optional, default 3)</td></tr>
 </tbody>
 </table>
 </section>
@@ -560,7 +576,7 @@ End if</code></pre>
 <h2><a href="#Fnd_Out_SearchRun">Fnd_Out_SearchRun</a></h2>
 <p class="syntax"><code>Fnd_Out_SearchRun (searchText)</code></p>
 <p>Searches the whole table of the output list for the text and displays the result; empty text shows every record. Runs in the context of the list's own form, so the search box calls it through CALL FORM. Does nothing when the text is the same as in the previous search.</p>
-<p>Fnd_Hook_Out_Search, if the host has it, is tried first; when it returns Null the fields declared by Fnd_Hook_Out_SearchFields are searched.</p>
+<p>Fnd_Hook_Out_Search, if the host has it, is tried first, empty text included (so a host can keep its own filter when the box is cleared); when it returns Null the fields declared by Fnd_Hook_Out_SearchFields are searched, or every record is shown for empty text.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
 <tbody>
@@ -580,6 +596,20 @@ End if</code></pre>
 <h2><a href="#Fnd_Out_Update">Fnd_Out_Update</a></h2>
 <p class="syntax"><code>Fnd_Out_Update</code></p>
 <p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Out_ViewOptionsShow">
+<h2><a href="#Fnd_Out_ViewOptionsShow">Fnd_Out_ViewOptionsShow</a></h2>
+<p class="syntax"><code>Fnd_Out_ViewOptionsShow (part{; show}) --&gt; Boolean</code></p>
+<pre>Sets and gets whether users see the View Options palette, or its Toolbar Appearance section. Both are shown unless hidden. Use the constants: Fnd_Out_ViewOptionsPanel    the palette; hidden, its Select menu item is not added Fnd_Out_ViewOptionsToolbar  the Toolbar Appearance section The settings apply to every process. Call it at startup, before the menu bar is built (in Fnd_Hook_Shell_Startup, for example).</pre>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>part</code></td><td>Text</td><td>in</td><td>The part</td></tr>
+<tr><td><code>show</code></td><td>Boolean</td><td>in</td><td>True to show it, False to hide it (optional)</td></tr>
+<tr><td><code>Result</code></td><td>Boolean</td><td>out</td><td>True if the part is shown</td></tr>
+</tbody>
+</table>
 </section>
 
 </main>

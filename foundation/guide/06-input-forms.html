@@ -91,39 +91,32 @@
 <ul>
 <li>input forms are <strong>new table forms</strong>, not project forms under <code>Forms/</code>;</li>
 <li>the form's own record is read <strong>classically</strong>, related data with ORDA (section 2);</li>
-<li><strong>one process object</strong> holds the form's shared state (section 2), so the form has no other process or interprocess variables;</li>
+<li>child records are shown in <strong>included lists</strong> (section 5), which Foundation builds and fills: no listbox, column or query of your own, and no process or interprocess variables;</li>
 <li>the form subscribes to <strong>all eight events</strong>, handled or not (section 3);</li>
 <li>objects are named <strong><code>Table-Field</code></strong>, not <code>prefix_name</code> (section 3).</li>
 </ul>
 </blockquote>
 <h2 id="2-classic-for-the-forms-own-record-orda-for-everything-else">2. Classic for the form's own record, ORDA for everything else</h2>
-<p>A form opened by <code>MODIFY SELECTION</code> or <code>MODIFY RECORD</code> has no <code>Form</code> object and no entity. (Chapter 12 describes the optional <code>DIALOG</code> route, which gives an input form a <code>Form</code> object; what follows is the default.) The current record is what exists, so the form reads its own record classically (<code>[Invoices]InvoiceNumber</code>) and reaches related data with ORDA (<code>ds.LineItems.query(…)</code>). That is the rule here, narrower than &quot;never mix&quot;: <strong>classic for this record, ORDA for the rest.</strong> The record's parents count as part of this record: a parent display field is a classic field token loaded by <code>RELATE ONE</code> (section 4), while child lists and anything else queried are ORDA.</p>
-<p>State the form and its objects share lives on a <strong>process object named for your project</strong> (<code>FPS</code>, <code>ACME</code>), created by an init method that <code>Fnd_Hook_IO_DisplayRecord</code> and <code>Fnd_Hook_IO_DisplayTable</code> both call, so it exists before any form opens; application-wide state goes in <code>Storage.&lt;Project&gt;</code>. Choose the name once, from the project's name or a prefix the project already uses, since every listbox data source will carry it. Property names derive mechanically from the table name: drop underscores, lower-case the first letter, capitalise what followed each underscore, then one of four suffixes that match the listbox properties they bind. For the <code>LineItems</code> table:</p>
-<pre><code>FPS.lineItemsSelection       // the entity selection
-FPS.lineItemsCurrItem        // currentItemSource
-FPS.lineItemsCurrItemPos     // currentItemPositionSource
-FPS.lineItemsHighlighted     // selectedItemsSource</code></pre>
-<p>No abbreviations and no singularising: the table name as it is needs no registry.</p>
-<p>Setting it up takes three pieces, shown for a project called <code>ACME</code>. First the init method, called on the first line inside the <code>Your code</code> markers of both <code>Fnd_Hook_IO_DisplayRecord</code> and <code>Fnd_Hook_IO_DisplayTable</code> (Foundation's own lines above the markers stay where they are):</p>
-<pre><code>// ACME_Init
-var ACME : Object  // A process variable: one per process
-
-If (ACME=Null)
-	ACME:=New object
-End if</code></pre>
-<p>Second, the typing for the Toolkit helpers' parameters. Whether the compiler insists depends on the project's <strong>Compilation path</strong> setting: where it requires all variables to be typed, it reports &quot;has not been explicitly declared in the typing methods&quot; for each parameter it cannot find in a method whose name starts with <code>Compiler</code>; on the default setting it infers them and says nothing. The entries do no harm either way, so add one for each helper you copy that has parameters or a result, and no others. <code>Gen_IO_DisplayParent</code> is needed only where a parent field is clickable (section 4):</p>
+<p>The current record is what exists while the form is open, so the form reads its own record classically (<code>[Invoices]InvoiceNumber</code>) and reaches related data with ORDA (<code>ds.LineItems.query(…)</code>). That is the rule here, narrower than &quot;never mix&quot;: <strong>classic for this record, ORDA for the rest.</strong> The record's parents count as part of this record: a parent display field is a classic field token loaded by <code>RELATE ONE</code> (section 4). Child records are ORDA, but you write none of it: an included list (section 5) runs its own query.</p>
+<p><strong>A form with child lists takes the DIALOG route.</strong> Included lists need it, so turn it on in <code>Fnd_Hook_Shell_Startup</code>, for the database or for the tables whose forms have lists:</p>
+<pre><code>Fnd_IO_UseDialog(True)  // or Fnd_IO_UseDialog(-&gt;[Invoices]; True)</code></pre>
+<p>Read chapter 12 before you do: under <code>DIALOG</code>, <code>On Validate</code> never fires, so code that must run as the record is saved goes in <code>Fnd_Hook_IO_OnValidate</code>. A form with no child lists may stay on the default <code>MODIFY RECORD</code> route.</p>
+<p>Under <code>DIALOG</code> the form has a <code>Form</code> object, one for the whole visit, so it survives moving between records. Anything the form and its objects share goes there (<code>Form.invoiceKeep</code>, <code>Form.employeeTabs</code>), and application-wide state in <code>Storage.&lt;Project&gt;</code>. The form needs no process or interprocess variables. Each included list keeps its own state on <code>Form</code> too, under the list's name.</p>
+<p>Two pieces of housekeeping go with the methods you add. First, typing. Whether the compiler insists depends on the project's <strong>Compilation path</strong> setting: where it requires all variables to be typed, it reports &quot;has not been explicitly declared in the typing methods&quot; for each parameter it cannot find in a method whose name starts with <code>Compiler</code>; on the default setting it infers them and says nothing. The entries do no harm either way, so add one for each helper you copy that has parameters or a result, and for each included-list callback you write (section 5), and no others. <code>Gen_IO_DisplayParent</code> is needed only where a parent field is clickable (section 4):</p>
 <pre><code>// Compiler_ACME
 If (False)  // Read by the compiler, never run
 	C_POINTER(Gen_GetFieldPtr_Name; $0; $1)
 	C_POINTER(Gen_IO_DisplayParent; $1; $2)  // only if you copied it
 	C_TEXT(Gen_WindowTitle; $0)
 	C_TEXT(Gen_FormCheck; $1; $2; $3)
+	C_OBJECT(Invoice_LineChanged; $1)  // an included-list callback, if you wrote one
+	C_BOOLEAN(Invoice_LineChanged; $0)
 End if</code></pre>
-<p>Third, register the new methods, with every helper you copied, in <code>Project/Sources/folders.json</code>; the IDE's method folders come from that file:</p>
+<p>Second, register every method you add, helpers included, in <code>Project/Sources/folders.json</code>; the IDE's method folders come from that file:</p>
 <pre><code>&quot;ACME&quot;: {
-	&quot;methods&quot;: [&quot;ACME_Init&quot;, &quot;Compiler_ACME&quot;, &quot;Gen_FormCheck&quot;, &quot;Gen_GetFieldPtr_Name&quot;, &quot;Gen_WindowTitle&quot;]
+	&quot;methods&quot;: [&quot;Compiler_ACME&quot;, &quot;Gen_FormCheck&quot;, &quot;Gen_GetFieldPtr_Name&quot;, &quot;Gen_WindowTitle&quot;]
 }</code></pre>
-<p>(add <code>Gen_IO_DisplayParent</code> to the list when you copy it).</p>
+<p>(add <code>Gen_IO_DisplayParent</code> and any callbacks when you write them).</p>
 <h2 id="3-making-one">3. Making one</h2>
 <p>The installer (chapter 3) puts <code>Forms/Fnd_IO_InputTemplate</code> in your project, beside <code>Fnd_IO_InputForm</code> which every input form inherits. It is a copy-from template whose help object lists these same steps; copy its objects into the new form, then delete the help object. Several things in it are historical:</p>
 <ul>
@@ -133,12 +126,12 @@ End if</code></pre>
 <li>the step &quot;Associate and Activate the Fnd_Shell, then select <code>&lt;None&gt;</code>&quot;, a setting from older 4D: skip it; Foundation builds its menus at run time and the inherited form needs nothing else;</li>
 <li>the <code>LargeField</code> and <code>LargeLabel</code> classes, which no shipped style sheet defines: leave them out;</li>
 <li>page 0 written as <code>null</code>, which is right only for a tabless form.</li>
-<li><strong>Read the catalog first.</strong> Take the table's fields in order with their ids and types, its N-to-1 relations (they become parent fields) and its 1-to-N relations (they become child listboxes). Every <code>dataSource</code> token is <code>[Table:tableId]Field:fieldId</code>; a wrong id binds silently to the wrong thing, so derive them, never guess. The ORDA names of a relation are on its <code>&lt;relation&gt;</code> element: <code>name_Nto1</code> is the name used from the child (<code>name_Nto1=&quot;invoice&quot;</code> gives <code>ds.LineItems.query(&quot;invoice.Invoice_ID = :1&quot;; …)</code> and the column <code>This.invoice.…</code>), <code>name_1toN</code> the name used from the parent. A parent's display field is the field a user knows the record by: its <code>Name</code> field if it has one, otherwise the first text field that identifies it (<code>Company</code>, <code>company_name</code>), or its picture field when it holds nothing else.</li>
-<li><strong>Write <code>form.4DForm</code>.</strong> Four settings are load-bearing: <code>&quot;method&quot;: &quot;method.4dm&quot;</code>; <code>&quot;inheritedForm&quot;: &quot;Fnd_IO_InputForm&quot;</code>; all <strong>eight</strong> events (<code>onLoad</code>, <code>onValidate</code>, <code>onActivate</code>, <code>onCloseBox</code>, <code>onOutsideCall</code>, <code>onClick</code>, <code>onDataChange</code>, <code>onResize</code>); and <code>formSizeAnchor</code> naming the object whose bottom-right corner is furthest down and right (usually the tab control, or the last field on a tabless form), with <code>&quot;rightMargin&quot;: 20</code> and <code>&quot;bottomMargin&quot;: 60</code>. The form's width is then the anchor's right edge plus 20 and its height the anchor's bottom edge plus 60. The 60 makes room for the inherited Save, Cancel and navigation buttons: in the editor they sit at the top left under a &quot;hide this&quot; picture, and <code>Fnd_IO_InputFormMethod</code> moves them to the bottom when the form loads. <strong><code>pages[0]</code> is the background layer drawn on every page, not a page</strong>: a form whose only entry is <code>pages[0]</code> crashes 4D on open with no message, and a compile check cannot see it. Every form needs <code>pages[1]</code>. On a <strong>tabless</strong> form, put everything on <code>pages[1]</code> and leave <code>pages[0]</code> empty. On a <strong>tabbed</strong> form, the record's fields, parent fields and the tab control go on <code>pages[0]</code>, and each child listbox gets a page of its own from <code>pages[1]</code> (section 5).</li>
+<li><strong>Read the catalog first.</strong> Take the table's fields in order with their ids and types, its N-to-1 relations (they become parent fields) and its 1-to-N relations (they become included lists). Every <code>dataSource</code> token is <code>[Table:tableId]Field:fieldId</code>; a wrong id binds silently to the wrong thing, so derive them, never guess. The ORDA names of a relation are on its <code>&lt;relation&gt;</code> element: <code>name_Nto1</code> is the name used from the child (<code>name_Nto1=&quot;invoice&quot;</code> gives <code>This.invoice.…</code> from a line item), and <code>name_1toN</code> the name used from the parent, which is the one an included list is attached by (<code>name_1toN=&quot;lineItem&quot;</code> gives <code>Fnd_Incl_Attach(…; &quot;lineItem&quot;; …)</code> on the Invoices form). A parent's display field is the field a user knows the record by: its <code>Name</code> field if it has one, otherwise the first text field that identifies it (<code>Company</code>, <code>company_name</code>), or its picture field when it holds nothing else.</li>
+<li><strong>Write <code>form.4DForm</code>.</strong> Four settings are load-bearing: <code>&quot;method&quot;: &quot;method.4dm&quot;</code>; <code>&quot;inheritedForm&quot;: &quot;Fnd_IO_InputForm&quot;</code>; all <strong>eight</strong> events (<code>onLoad</code>, <code>onValidate</code>, <code>onActivate</code>, <code>onCloseBox</code>, <code>onOutsideCall</code>, <code>onClick</code>, <code>onDataChange</code>, <code>onResize</code>), plus <code>onUnload</code> where the visit runs in a transaction (section 5); and <code>formSizeAnchor</code> naming the object whose bottom-right corner is furthest down and right (usually the tab control, or the last field on a tabless form), with <code>&quot;rightMargin&quot;: 20</code> and <code>&quot;bottomMargin&quot;: 60</code>. The form's width is then the anchor's right edge plus 20 and its height the anchor's bottom edge plus 60. The 60 makes room for the inherited Save, Cancel and navigation buttons: in the editor they sit at the top left under a &quot;hide this&quot; picture, and <code>Fnd_IO_InputFormMethod</code> moves them to the bottom when the form loads. <strong><code>pages[0]</code> is the background layer drawn on every page, not a page</strong>: a form whose only entry is <code>pages[0]</code> crashes 4D on open with no message, and a compile check cannot see it. Every form needs <code>pages[1]</code>. On a <strong>tabless</strong> form, put everything on <code>pages[1]</code> and leave <code>pages[0]</code> empty. On a <strong>tabbed</strong> form, the record's fields, parent fields and the tab control go on <code>pages[0]</code>, and each included list gets a page of its own from <code>pages[1]</code> (section 5).</li>
 <li><strong>Lay out the record's own fields</strong>, one label and one field per row. Name objects <code>Table-Field</code> with a hyphen (<code>Invoices-InvoiceNumber</code>, <code>Label-InvoiceNumber</code>); the template's <code>Fnd_IO_Field1…n</code> names are a starting point, nothing depends on them. Hyphens are fine; full stops are not (object notation reads them as property access). Labels use 4D's reference syntax (<code>&lt;?3&gt;:</code> is field 3 of the current table, <code>&lt;?[4]&gt;:</code> is table 4's name) so they follow renames. A single-line input at the form font is <strong>17 pixels</strong> high, not the 21 the editor draws. <code>ID</code> is shown, non-enterable: these are developer forms. An enterable field is <code>sunken</code>, stroke <code>#000000</code>, fill <code>#FFFFFF</code>, and needs no <code>events</code> of its own: Foundation does not use <code>On Data Change</code>, so add <code>&quot;events&quot;: [&quot;onDataChange&quot;]</code> only to a field whose change the form method handles. The template's fields carry it; it does no harm, but nothing reads it.</li>
 <li><strong>A parent field per foreign key</strong> (section 4), clickable only if the parent table has an input form of its own.</li>
-<li><strong>A tab control and child listboxes</strong>, every column non-enterable (section 5).</li>
-<li><strong>The form method</strong> (below), and an object method only on a parent field or listbox that opens another table's input form (sections 4 and 5). Where the target table has no input form the object is inert, with no method and no events; a form whose related tables have none has no <code>ObjectMethods/</code> folder at all.</li>
+<li><strong>A tab control and an included list per child relation</strong> (section 5): a subform container each, attached at <code>On Load</code>. The lists need no object methods, and decide for themselves whether their rows open.</li>
+<li><strong>The form method</strong> (below), and an object method only on a parent field that opens the parent's input form (section 4). Where the parent table has no input form the field is inert, with no method and no events; a form with no clickable parent field and no tab method has no <code>ObjectMethods/</code> folder at all.</li>
 <li><strong>Check the JSON, compile, then open it</strong> (section 7). The compiler validates code, never form JSON: a form with no <code>method</code> property, or a tab that changes nothing, compiles clean. Read the saved JSON back, or run <code>Gen_FormCheck</code> from <code>Toolkit/</code>, before reporting, and say which checks were left for someone to click through.</li>
 </ul>
 <p>A complete, minimal tabbed form, shown for FPS's Invoices with one parent and one child (layout values are only an example; ids come from the catalog):</p>
@@ -168,32 +161,18 @@ End if</code></pre>
 		},
 		{
 			&quot;objects&quot;: {
-				&quot;LineItems-List&quot;: {&quot;type&quot;: &quot;listbox&quot;, &quot;listboxType&quot;: &quot;collection&quot;,
+				&quot;Invoices-LineItems&quot;: {&quot;type&quot;: &quot;subform&quot;, &quot;detailForm&quot;: &quot;Fnd_Incl_List&quot;, &quot;dataSourceTypeHint&quot;: &quot;object&quot;,
 					&quot;left&quot;: 28, &quot;top&quot;: 112, &quot;width&quot;: 544, &quot;height&quot;: 214, &quot;sizingX&quot;: &quot;grow&quot;, &quot;sizingY&quot;: &quot;grow&quot;,
-					&quot;dataSource&quot;: &quot;FPS.lineItemsSelection&quot;,
-					&quot;currentItemSource&quot;: &quot;FPS.lineItemsCurrItem&quot;,
-					&quot;currentItemPositionSource&quot;: &quot;FPS.lineItemsCurrItemPos&quot;,
-					&quot;selectedItemsSource&quot;: &quot;FPS.lineItemsHighlighted&quot;,
-					&quot;headerHeight&quot;: &quot;1em&quot;, &quot;scrollbarHorizontal&quot;: &quot;automatic&quot;, &quot;scrollbarVertical&quot;: &quot;automatic&quot;,
-					&quot;alternateFill&quot;: &quot;#EDF3FE&quot;, &quot;horizontalLineStroke&quot;: &quot;transparent&quot;, &quot;verticalLineStroke&quot;: &quot;transparent&quot;,
-					&quot;events&quot;: [&quot;onDoubleClick&quot;], &quot;method&quot;: &quot;ObjectMethods/LineItems-List.4dm&quot;,
-					&quot;columns&quot;: [
-						{&quot;name&quot;: &quot;LineItems-product&quot;, &quot;dataSource&quot;: &quot;This.product.ProductName&quot;, &quot;dataSourceTypeHint&quot;: &quot;text&quot;,
-							&quot;width&quot;: 220, &quot;enterable&quot;: false, &quot;textAlign&quot;: &quot;left&quot;,
-							&quot;header&quot;: {&quot;name&quot;: &quot;Header-LineItems-product&quot;, &quot;text&quot;: &quot;Product&quot;, &quot;textAlign&quot;: &quot;left&quot;}},
-						{&quot;name&quot;: &quot;LineItems-SellPrice&quot;, &quot;dataSource&quot;: &quot;This.SellPrice&quot;, &quot;dataSourceTypeHint&quot;: &quot;number&quot;,
-							&quot;numberFormat&quot;: &quot;###,##0.00&quot;, &quot;width&quot;: 120, &quot;enterable&quot;: false, &quot;textAlign&quot;: &quot;center&quot;,
-							&quot;header&quot;: {&quot;name&quot;: &quot;Header-LineItems-SellPrice&quot;, &quot;text&quot;: &quot;Price&quot;, &quot;textAlign&quot;: &quot;center&quot;}}
-					]
-				}
+					&quot;borderStyle&quot;: &quot;none&quot;}
 			}
 		}
 	]
 }</code></pre>
-<p>Both click-throughs in the example need their target's input form (section 4). Contacts has one in FPS; LineItems does not, so in FPS itself the listbox would carry no method and no events. An inert object drops <code>events</code> and <code>method</code>; an inert listbox keeps everything else shown above, and an inert parent field also takes the inert style of section 4:</p>
+<p>The included list is all the form carries for the line items: a subform container showing Foundation's <code>Fnd_Incl_List</code>, with expression type Object and no expression. Its columns come from the form method. It is the same whether or not LineItems has an input form: the list opens rows only where there is one.</p>
+<p>The parent field's click-through does need its target's input form (section 4). Contacts has one in FPS. Where the parent has none, the field drops <code>events</code> and <code>method</code> and takes the inert style of section 4:</p>
 <pre><code>&quot;Contacts-Company&quot;: {&quot;type&quot;: &quot;input&quot;, &quot;dataSource&quot;: &quot;[Contacts:4]Company:4&quot;, &quot;left&quot;: 128, &quot;top&quot;: 48, &quot;width&quot;: 280, &quot;height&quot;: 17,
 	&quot;enterable&quot;: false, &quot;focusable&quot;: false, &quot;borderStyle&quot;: &quot;sunken&quot;, &quot;stroke&quot;: &quot;#696969&quot;, &quot;fill&quot;: &quot;transparent&quot;}</code></pre>
-<p>Two more column types: a date takes <code>&quot;dataSourceTypeHint&quot;: &quot;date&quot;</code> with <code>&quot;dateFormat&quot;: &quot;systemShort&quot;</code>, and a Boolean takes <code>&quot;dataSourceTypeHint&quot;: &quot;boolean&quot;</code> with <code>&quot;controlType&quot;: &quot;checkbox&quot;</code>, or it shows as text. A picture field, such as a parent that is only a photo, is an <code>input</code> with <code>&quot;dataSourceTypeHint&quot;: &quot;picture&quot;</code> and <code>&quot;pictureFormat&quot;: &quot;proportionalCenter&quot;</code>, not a <code>picture</code> object, which has no data source.</p>
+<p>A picture field, such as a parent that is only a photo, is an <code>input</code> with <code>&quot;dataSourceTypeHint&quot;: &quot;picture&quot;</code> and <code>&quot;pictureFormat&quot;: &quot;proportionalCenter&quot;</code>, not a <code>picture</code> object, which has no data source.</p>
 <h3 id="the-form-method">The form method</h3>
 <pre><code>var $formEvent_o : Object
 
@@ -204,12 +183,17 @@ Case of
 		SET WINDOW TITLE(Gen_WindowTitle)
 		Fnd_Menu_Window_Add  // Update the Window menu
 		RELATE ONE([Invoices]Contact_ID)  // One per foreign key: loads the parent display field
-		FPS.lineItemsSelection:=ds.LineItems.query(&quot;invoice.Invoice_ID = :1&quot;; [Invoices]Invoice_ID).orderBy(&quot;LineItem_ID asc&quot;)
+		Fnd_Incl_Attach(&quot;Invoices-LineItems&quot;; &quot;lineItem&quot;; New collection(&quot;product.ProductName&quot;; &quot;Quantity&quot;; &quot;SellPrice&quot;); New object(&quot;orderBy&quot;; &quot;product.ProductName asc&quot;))
 End case
 
 Fnd_IO_InputFormMethod</code></pre>
 <p>Declare, then assign: initialising on the <code>var</code> line is a syntax error before 4D 21. <code>Fnd_IO_InputFormMethod</code> must be <strong>called</strong>; where it sits does not matter, the title included: it sets a title only when the window has none, or has one it set itself, so the form method's <code>SET WINDOW TITLE</code> stands either way. A <code>Case of</code> on the event code is right here because the form subscribes to eight events.</p>
-<p><strong><code>On Load</code> runs for every record.</strong> Foundation's navigation buttons display each record afresh, so <code>On Load</code> runs again on every move, and the parents and child lists loaded there follow the record. Load every child selection at <code>On Load</code>. The query and its <code>orderBy</code> run then, once per record; the listbox only draws the rows in view, so a long child list costs its query, not its display. Per-table setup that must happen <strong>before the window opens</strong> (window type, title, nav buttons) goes in the <code>Case of</code> on the table pointer in <code>Fnd_Hook_IO_DisplayRecord</code>, as FPS does for <code>[CompanyInfo]</code> and <code>[Invoices]</code>.</p>
+<p><strong><code>On Load</code> runs for every record.</strong> Foundation's navigation buttons display each record afresh, so <code>On Load</code> runs again on every move, and the parents and child lists attached there follow the record. Attach every included list at <code>On Load</code>; attaching it again for the next record only reloads it, keeping the user's column widths, order and sort. Per-table setup that must happen <strong>before the window opens</strong> (window type, title, nav buttons) goes in the <code>Case of</code> on the table pointer in <code>Fnd_Hook_IO_DisplayRecord</code>, as FPS does for <code>[CompanyInfo]</code> and <code>[Invoices]</code>.</p>
+<p><strong>A new record gets its key at <code>On Load</code>, in one place for every table.</strong> Foundation's sequence numbers (<code>Fnd_SqNo</code>) number each table's key: <code>Fnd_SqNo_SetRecordID</code> fills it when it is still 0, from a counter kept per table in <code>[Fnd_SqNo]</code>. Call it once, inside the <code>Your code</code> markers of <code>Fnd_Hook_IO_InputFormMethod</code>, which runs for every input form, a new child opened from an included list included:</p>
+<pre><code>If (Form event code=On Load)
+	Fnd_SqNo_SetRecordID  // The form's table; a key already set is left alone
+End if</code></pre>
+<p>The key is the table's first field unless <code>Fnd_Hook_SqNo_SetIDField</code> names another; it must be a longint with no <code>autosequence</code> of its own, so 4D and Foundation do not both number it. A table that already holds records starts its counter above the highest key once, with <code>Fnd_SqNo_Fix(-&gt;[Invoices])</code>.</p>
 <p><strong>Window titles come from <code>Gen_WindowTitle</code></strong> (in <code>Toolkit/</code>), never from a hand-built string: it reads the current table and record, says &quot;Invoices: New Record&quot; for a new one, and clips long titles. Copy it and <code>Gen_GetFieldPtr_Name</code> into your project. The title uses the table's <code>Name</code> field, or its first text field when it has none; where that is not enough (a first name alone, say), add a branch to the <code>Case of</code> in <code>Gen_WindowTitle</code> following the commented <code>[Invoices]</code> example:</p>
 <pre><code>: ($table_ptr=(-&gt;[Contacts]))
 	$windowTitle_t:=$windowTitle_t+&quot;: &quot;+[Contacts]FirstName+&quot; &quot;+[Contacts]LastName</code></pre>
@@ -218,7 +202,7 @@ Fnd_IO_InputFormMethod</code></pre>
 <p>Do not show the raw foreign key. Bind the field to the <strong>parent's</strong> display field, <code>[Contacts:4]Company:4</code> rather than <code>[Invoices:6]Contact_ID:2</code>, with <code>enterable: false</code> and <code>focusable: false</code>. The form method's <code>RELATE ONE</code> loads it. The object takes <code>&quot;events&quot;: [&quot;onClick&quot;]</code> and <code>&quot;method&quot;: &quot;ObjectMethods/&lt;objectName&gt;.4dm&quot;</code>, and the object method is one line:</p>
 <pre><code>Gen_IO_DisplayParent(-&gt;[Contacts]; -&gt;[Invoices]Contact_ID)</code></pre>
 <p>A parent with no text worth showing, such as a table holding only a picture, is handled the same way: bind the parent's picture field itself, in an <code>input</code> object (section 3 gives its two picture properties), with the same <code>RELATE ONE</code>, events and one-line method.</p>
-<p><strong>A click-through needs somewhere to land.</strong> The wrapper opens the parent table's own input form. If that table has none (no <code>TableForms/&lt;n&gt;/Input/</code>), the click opens nothing: Foundation shows a bug alert naming the table and the form it looked for (a 4D error before Foundation 6.0). Build the parent's input form first, or leave the click-through out: no method, no events, and the inert style below, so the field shows the parent's name and nothing more. The same holds for the child rows in section 5.</p>
+<p><strong>A click-through needs somewhere to land.</strong> The wrapper opens the parent table's own input form. If that table has none (no <code>TableForms/&lt;n&gt;/Input/</code>), the click opens nothing: Foundation shows a bug alert naming the table and the form it looked for (a 4D error before Foundation 6.0). Build the parent's input form first, or leave the click-through out: no method, no events, and the inert style below, so the field shows the parent's name and nothing more. An included list makes the same decision for its own rows (section 5).</p>
 <p><strong>Call the wrapper, never <code>Fnd_IO_DisplayRecord</code> directly.</strong> <code>Fnd_IO_DisplayRecord</code> unloads the related record on return, so a direct call leaves the field <strong>blank the moment the user clicks it</strong>: the parent window opens correctly and the field empties behind it. The wrapper (in <code>Toolkit/</code>) is <code>RELATE ONE</code>, display, <code>RELATE ONE</code> again, and exists because the two statements are only correct together.</p>
 <p><strong>One click or two buttons.</strong> A field carrying the method is enough where the parent is set elsewhere and only ever looked at. Where the user must also <em>change</em> or <em>create</em> the parent, the field carries no method and <strong>Display</strong> and <strong>Choose</strong> buttons sit beside it: one handler cannot serve three intentions. FPS's <code>Invoices</code> form shows the full set as View, Clear, Select and New Contact buttons, with <code>SelectContact</code> as the chooser form. The chooser is the host's own: the Toolkit supplies no generic one. Where nothing yet needs changing the parent, build the one-click field and leave choosing out.</p>
 <p><strong>Read-only fields must not look alike.</strong> Inert (<code>ID</code>, a total): <code>sunken</code>, stroke <code>#696969</code>, fill transparent. Clickable (a parent field with no buttons): <code>raised</code>, stroke <code>#000000</code>. Raised is a button affordance, so <strong>raised only where the object has a method.</strong></p>
@@ -238,7 +222,7 @@ Fnd_IO_InputFormMethod</code></pre>
 <h3 id="attaching-it">Attaching it</h3>
 <p>At <code>On Load</code>, name the relation from the form's table to the children and the columns to show:</p>
 <pre><code>If (Form event code=On Load)
-	Fnd_Incl_Attach(&quot;Invoices-LineItems&quot;; &quot;lineItem&quot;; New collection(&quot;product.ProductName&quot;; &quot;Quantity&quot;; &quot;Price&quot;); New object(&quot;orderBy&quot;; &quot;product.ProductName asc&quot;))
+	Fnd_Incl_Attach(&quot;Invoices-LineItems&quot;; &quot;lineItem&quot;; New collection(&quot;product.ProductName&quot;; &quot;Quantity&quot;; &quot;SellPrice&quot;); New object(&quot;orderBy&quot;; &quot;product.ProductName asc&quot;))
 End if
 
 Fnd_IO_InputFormMethod</code></pre>
@@ -256,7 +240,7 @@ Fnd_Incl_AddColumn(&quot;Invoices-LineItems&quot;; &quot;product.ProductName&quo
 <tr><td><code>open</code></td><td>Text</td><td>How rows open (below)</td></tr>
 <tr><td><code>buttons</code></td><td>Text</td><td>The buttons to show under the list, any of <code>&quot;add edit delete&quot;</code></td></tr>
 <tr><td><code>onCellChange</code></td><td>Text</td><td>Host method called before a changed cell is saved</td></tr>
-<tr><td><code>onAddRow</code></td><td>Text</td><td>Host method called with a new row before its first save</td></tr>
+<tr><td><code>onAddRow</code></td><td>Text</td><td>Host method called with a row added in place before its first save</td></tr>
 <tr><td><code>onDeleteRow</code></td><td>Text</td><td>Host method called with a row before it is deleted</td></tr>
 <tr><td><code>onSaveError</code></td><td>Text</td><td>Host method called when a save, an add or a delete fails</td></tr>
 </tbody>
@@ -300,15 +284,15 @@ Fnd_Incl_AddColumn(&quot;Invoices-LineItems&quot;; &quot;product.ProductName&quo
 // $info_o holds entity, attribute (the column's attribute path), oldValue and list
 $go_b:=($info_o.entity.Quantity&gt;=0)  // False puts the old value back, and nothing is saved
 If ($go_b)
-	$info_o.entity.Total:=$info_o.entity.Quantity*$info_o.entity.Price  // Saved with the cell
+	$info_o.entity.Extended:=$info_o.entity.Quantity*$info_o.entity.SellPrice  // Saved with the cell
 End if</code></pre>
 <h3 id="adding-and-deleting-rows">Adding and deleting rows</h3>
 <p>The Add and Delete buttons (<code>&quot;buttons&quot;; &quot;add edit delete&quot;</code>) add and delete rows; Fnd_Incl greys them when they cannot act. <code>Fnd_Incl_AddRow</code> and <code>Fnd_Incl_DeleteRow</code> do the same from code.</p>
 <ul>
-<li><strong>Add</strong> on a list with an enterable column creates the row in place, linked to this record, at the end of the list, and puts the cursor in its first enterable cell. On a list with none, it opens a new child in its input form, in front. Alt-click (Option-click) does the other one. Add is greyed until the record has been saved once.</li>
+<li><strong>Add</strong> on a list with an enterable column creates the row in place, linked to this record, at the end of the list, and puts the cursor in its first enterable cell; Alt-click (Option-click) opens a new child in its input form instead. On a list with no enterable column, Add always opens the input form, in front. Add is greyed until the record has been saved once.</li>
 <li><strong>Delete</strong> asks once, then deletes the highlighted rows.</li>
 </ul>
-<p><code>onAddRow</code> gets each new row before its first save, to fill in what the table needs (its key, if the table does not assign one); <code>onDeleteRow</code> gets each row before it is deleted. Either can return False to stop. <code>onSaveError</code> gets <code>{entity; status; list}</code> when a save, an add or a delete fails; without one, an alert gives the reason. Either way the row is read again from disk.</p>
+<p><code>onAddRow</code> gets each row added in place before its first save, to fill in what the table needs (its key, if the table does not assign one); a child added in its input form is numbered there, so a list with no enterable column needs none. <code>onDeleteRow</code> gets each row before it is deleted. Either can return False to stop. <code>onSaveError</code> gets <code>{entity; status; list}</code> when a save, an add or a delete fails; without one, an alert gives the reason. Either way the row is read again from disk.</p>
 <h3 id="the-transaction-an-enterable-list-needs">The transaction an enterable list needs</h3>
 <p>Rows typed into, added or deleted are saved at once, each on its own. For Cancel to undo them along with the record, put the visit in a transaction. Fnd_Incl never starts, validates or cancels one: the form's hooks do.</p>
 <pre><code>// Fnd_Hook_IO_InputFormMethod
@@ -348,11 +332,12 @@ End if</code></pre>
 <li><code>pages</code> has at least two entries (section 3, step 2);</li>
 <li><code>&quot;method&quot;: &quot;method.4dm&quot;</code> at the top level, and on every object with code a <code>method</code> path naming its file in <code>ObjectMethods/</code> exactly, with that object's <code>events</code> listed;</li>
 <li>each tab control has <code>&quot;action&quot;: &quot;gotoPage&quot;</code> (and as many labels as pages after page 0) or a method of its own;</li>
-<li>table and field ids match the catalog; relation names behind each column <code>dataSource</code> resolve; <code>enterable: false</code> on every column; eight events; <code>inheritedForm</code> set; no duplicate object names, columns and headers included; no orphan or missing object-method files;</li>
-<li>every table a parent field or child list opens has an input form of its own. &quot;Opens&quot; means an object method calls <code>Gen_IO_DisplayParent(-&gt;[…]</code> or <code>Fnd_IO_DisplayRecord(-&gt;[…]</code>; an inert object opens nothing and passes.</li>
+<li>table and field ids match the catalog; eight events; <code>inheritedForm</code> set; no duplicate object names; no orphan or missing object-method files;</li>
+<li>each included list is a subform container showing <code>Fnd_Incl_List</code>, with expression type Object and no expression; its name appears in your code, so something attaches it; and where the attach call names its relation path as a literal, the path starts with a relation of the form's table;</li>
+<li>every table a parent field opens has an input form of its own. &quot;Opens&quot; means an object method calls <code>Gen_IO_DisplayParent(-&gt;[…]</code> or <code>Fnd_IO_DisplayRecord(-&gt;[…]</code>; an inert field opens nothing and passes. An included list needs no such check: it opens rows only where the child table has an input form.</li>
 </ul>
 <p><code>Toolkit/Gen_FormCheck</code> makes most of these checks for you. Run it through Foundation's compile-check watcher: <code>{&quot;action&quot;: &quot;test&quot;, &quot;method&quot;: &quot;Gen_FormCheck&quot;, &quot;parameters&quot;: [&quot;Invoices&quot;, &quot;Input&quot;]}</code>. It validates the form against the running 4D's own forms schema, which catches wrong value types and misspelt event names, then checks the list above. Each problem comes back as a failed assertion. The schema alone would pass a form with no <code>method</code> or a dead tab: it accepts any property, and requires none.</p>
-<p>What only a person can check is what needs the form running: open a record whose parents and children have data, click each tab, click each parent field and come back, double-click a child row, move to the next record and see the lists follow, try Save with a required field empty, and resize the window.</p>
+<p>What only a person can check is what needs the form running: open a record whose parents and children have data, click each tab and see each list fill, click each parent field and come back, double-click a child row, sort a list by its header, move to the next record and see the lists follow, try Save with a required field empty, and resize the window. Where a list is typed into, also add a row, change a cell, delete a row, and then Cancel: the record and its rows should all come back as they were.</p>
 <p>Building many forms, generate them from a table-and-relation spec rather than by hand, and run the checks on every form the generator writes. Build the parents' and children's forms in the same pass, so every click-through has somewhere to land.</p>
 <p>Two of these cost a 4D crash each before they were written down.</p>
 <h2 id="files-in-toolkit">Files in <code>Toolkit/</code></h2>
@@ -366,6 +351,26 @@ End if</code></pre>
 </table>
 </div>
 <p><code>Gen_*</code> are host-side project methods, not Foundation's API. Keep the names this chapter uses, or rename the prefix to your project's and change every call to match. Copy them into <code>Project/Sources/Methods/</code>, type their parameters and register them in <code>folders.json</code> (section 2). They call Foundation's shared <code>Fnd_Shell_CommandWrapper</code> and <code>Fnd_Gen_PositionR</code>, so they compile on 20 LTS and 21 alike.</p>
+<h2 id="appendix-child-lists-on-the-modify-record-route">Appendix: child lists on the MODIFY RECORD route</h2>
+<p>Included lists are documented for the <code>DIALOG</code> route only. A form that must stay on <code>MODIFY RECORD</code> (chapter 12, section 6) can still list children, by hand. Build them this way only where the <code>DIALOG</code> route is ruled out.</p>
+<p><strong>State on a process object.</strong> A <code>MODIFY RECORD</code> form has no <code>Form</code>, so the listbox binds to a process object named for your project (<code>FPS</code>, <code>ACME</code>), created by an init method called on the first line inside the <code>Your code</code> markers of both <code>Fnd_Hook_IO_DisplayRecord</code> and <code>Fnd_Hook_IO_DisplayTable</code>:</p>
+<pre><code>// ACME_Init
+var ACME : Object  // A process variable: one per process
+
+If (ACME=Null)
+	ACME:=New object
+End if</code></pre>
+<p>Four properties per list, named from the table (drop underscores, lower-case the first letter, capitalise what followed each underscore): for <code>LineItems</code>, <code>FPS.lineItemsSelection</code>, <code>FPS.lineItemsCurrItem</code>, <code>FPS.lineItemsCurrItemPos</code> and <code>FPS.lineItemsHighlighted</code>.</p>
+<p><strong>The listbox.</strong> A collection listbox on the list's tab page, bound to those four properties (<code>dataSource</code>, <code>currentItemSource</code>, <code>currentItemPositionSource</code>, <code>selectedItemsSource</code>), with <code>sizingX</code> and <code>sizingY</code> set to <code>grow</code>. Name it <code>&lt;ChildTable&gt;-List</code>, each column <code>&lt;ChildTable&gt;-&lt;field or relation&gt;</code> and each header <code>Header-&lt;column name&gt;</code>: 4D counts columns and headers as objects, and every name in a form must be unique. Every column is <code>&quot;enterable&quot;: false</code>: a listbox bound to an entity selection writes through, so an enterable <code>This.product.ProductName</code> would rename a product from the invoice. Columns show what the user reads, <code>This.product.ProductName</code> rather than <code>This.Product_ID</code>; a date column takes <code>&quot;dataSourceTypeHint&quot;: &quot;date&quot;</code> with <code>&quot;dateFormat&quot;: &quot;systemShort&quot;</code>, a Boolean <code>&quot;dataSourceTypeHint&quot;: &quot;boolean&quot;</code> with <code>&quot;controlType&quot;: &quot;checkbox&quot;</code>. Make the columns no wider in total than the listbox.</p>
+<p><strong>Loading it.</strong> At <code>On Load</code>, in the form method:</p>
+<pre><code>FPS.lineItemsSelection:=ds.LineItems.query(&quot;invoice.Invoice_ID = :1&quot;; [Invoices]Invoice_ID).orderBy(&quot;LineItem_ID asc&quot;)</code></pre>
+<p><strong>Opening a row.</strong> Only where the child table has an input form, the listbox takes <code>&quot;events&quot;: [&quot;onDoubleClick&quot;]</code> and a method; otherwise neither. The position is 0 when no row is selected:</p>
+<pre><code>If (FPS.lineItemsCurrItemPos&gt;0)
+	USE ENTITY SELECTION(FPS.lineItemsSelection)
+	GOTO SELECTED RECORD([LineItems]; FPS.lineItemsCurrItemPos)
+	Fnd_IO_DisplayRecord(-&gt;[LineItems])
+End if</code></pre>
+<p>A listbox of the form's own table never gets this handler: moving that table's current record would discard the user's unsaved typing.</p>
 
 </main>
 

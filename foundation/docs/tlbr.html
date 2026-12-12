@@ -89,6 +89,7 @@
 	<section class="box">
 	<h2>Fnd_Tlbr</h2>
 	<ul class="nav methods">
+		<li><a href="#Fnd_Tlbr_Appearance">Fnd_Tlbr_Appearance</a></li>
 		<li><a href="#Fnd_Tlbr_Button_Add">Fnd_Tlbr_Button_Add</a></li>
 		<li><a href="#Fnd_Tlbr_Button_Count">Fnd_Tlbr_Button_Count</a></li>
 		<li><a href="#Fnd_Tlbr_Button_Enabled">Fnd_Tlbr_Button_Enabled</a></li>
@@ -128,9 +129,10 @@
 
 <h1>Fnd_Tlbr</h1>
 
-<p>31 shared methods.</p>
+<p>32 shared methods.</p>
 
 <ul class="jump">
+<li><a href="#Fnd_Tlbr_Appearance">Fnd_Tlbr_Appearance</a></li>
 <li><a href="#Fnd_Tlbr_Button_Add">Fnd_Tlbr_Button_Add</a></li>
 <li><a href="#Fnd_Tlbr_Button_Count">Fnd_Tlbr_Button_Count</a></li>
 <li><a href="#Fnd_Tlbr_Button_Enabled">Fnd_Tlbr_Button_Enabled</a></li>
@@ -164,9 +166,28 @@
 <li><a href="#Fnd_Tlbr_UpdateButtons">Fnd_Tlbr_UpdateButtons</a></li>
 </ul>
 
+<section class="method" id="Fnd_Tlbr_Appearance">
+<h2><a href="#Fnd_Tlbr_Appearance">Fnd_Tlbr_Appearance</a></h2>
+<p class="syntax"><code>Fnd_Tlbr_Appearance (setting{; value}) --&gt; Text</code></p>
+<p>Sets and gets how the modern toolbar form looks. The classic toolbar ignores it.</p>
+<p>The settings apply to every process, so call this once, at startup.</p>
+<pre>Use the constants rather than the strings: Fnd_Tlbr_Background  Fnd_Tlbr_BackgroundAuto, Fnd_Tlbr_BackgroundLighter, Fnd_Tlbr_BackgroundDarker or Fnd_Tlbr_BackgroundClear Fnd_Tlbr_Buttons     Fnd_Tlbr_ButtonsPlain or Fnd_Tlbr_ButtonsRound Fnd_Tlbr_Colour      Fnd_Tlbr_ColourSingle or Fnd_Tlbr_ColourTinted (Fnd_Tlbr_Color is the same setting) Fnd_Tlbr_Icons       Fnd_Tlbr_IconsLucide, Fnd_Tlbr_IconsPhosphor or Fnd_Tlbr_IconsClassic The background is the band behind the buttons. Auto makes it darker than the window in light mode and lighter in dark mode.</pre>
+<p>The small toolbar styles always have plain buttons.</p>
+<p>A choice the user makes in View Options is saved for that user and returned instead.</p>
+<p>The icon set is Lucide unless set otherwise; a button can name its own when it is added. A set is sharpest, and follows dark mode, once it is installed in the host (the installer offers them; Fnd_Dev_ToolbarIcons copies one later). Classic has one colouring.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>setting</code></td><td>Text</td><td>in</td><td>The setting</td></tr>
+<tr><td><code>value</code></td><td>Text</td><td>in</td><td>The new value (optional)</td></tr>
+<tr><td><code>Result</code></td><td>Text</td><td>out</td><td>The setting's value</td></tr>
+</tbody>
+</table>
+</section>
+
 <section class="method" id="Fnd_Tlbr_Button_Add">
 <h2><a href="#Fnd_Tlbr_Button_Add">Fnd_Tlbr_Button_Add</a></h2>
-<p class="syntax"><code>Fnd_Tlbr_Button_Add (name; buttonText; iconName; method{; keystroke})</code></p>
+<p class="syntax"><code>Fnd_Tlbr_Button_Add (name; buttonText; iconName; method{; keystroke{; iconSet}})</code></p>
 <p>Adds a new button to the toolbar.</p>
 <p>The method you name must be shared (&quot;Shared by components and host database&quot;): Foundation runs it from the component, which cannot see a method that is not.</p>
 <table class="params">
@@ -177,6 +198,7 @@
 <tr><td><code>iconName</code></td><td>Text</td><td>in</td><td>A Picture Library name for the icon</td></tr>
 <tr><td><code>method</code></td><td>Text</td><td>in</td><td>The method to run when clicked</td></tr>
 <tr><td><code>shortcut</code></td><td>Text</td><td>in</td><td>The Command/Ctrl keyboard equivalent (optional)</td></tr>
+<tr><td><code>iconSet</code></td><td>Text</td><td>in</td><td>On the modern toolbar, the icon set for this button only: Fnd_Tlbr_IconsClassic,</td></tr>
 </tbody>
 </table>
 </section>
@@ -208,13 +230,14 @@
 
 <section class="method" id="Fnd_Tlbr_Button_Icon">
 <h2><a href="#Fnd_Tlbr_Button_Icon">Fnd_Tlbr_Button_Icon</a></h2>
-<p class="syntax"><code>Fnd_Tlbr_Button_Icon (button name{; icon name}) --&gt; Text</code></p>
+<p class="syntax"><code>Fnd_Tlbr_Button_Icon (button name{; icon name{; icon set}}) --&gt; Text</code></p>
 <p>Call this method to specify the name of a picture library image to use as the button's icon.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
 <tbody>
 <tr><td><code>buttonName</code></td><td>Text</td><td>in</td><td>The name of the button to modify</td></tr>
 <tr><td><code>iconName</code></td><td>Text</td><td>in</td><td>The name of the picture to use as the icon (optional)</td></tr>
+<tr><td><code>iconSet</code></td><td>Text</td><td>in</td><td>On the modern toolbar, the icon set for this button only: Fnd_Tlbr_IconsClassic,</td></tr>
 <tr><td><code>Result</code></td><td>Text</td><td>out</td><td>The name of the button's icon</td></tr>
 </tbody>
 </table>
@@ -222,7 +245,7 @@
 
 <section class="method" id="Fnd_Tlbr_Button_Insert">
 <h2><a href="#Fnd_Tlbr_Button_Insert">Fnd_Tlbr_Button_Insert</a></h2>
-<p class="syntax"><code>Fnd_Tlbr_Button_Insert (beforeButton; name; buttonText; iconName; method{; keystroke})</code></p>
+<p class="syntax"><code>Fnd_Tlbr_Button_Insert (beforeButton; name; buttonText; iconName; method{; keystroke{; iconSet}})</code></p>
 <p>Inserts a new button to the toolbar.</p>
 <p>The method you name must be shared (&quot;Shared by components and host database&quot;): Foundation runs it from the component, which cannot see a method that is not.</p>
 <table class="params">
@@ -234,6 +257,7 @@
 <tr><td><code>iconName</code></td><td>Text</td><td>in</td><td>A Picture Library name for the icon</td></tr>
 <tr><td><code>method</code></td><td>Text</td><td>in</td><td>The method to run when clicked</td></tr>
 <tr><td><code>shortcut</code></td><td>Text</td><td>in</td><td>The Command/Ctrl keyboard equivalent (optional)</td></tr>
+<tr><td><code>iconSet</code></td><td>Text</td><td>in</td><td>On the modern toolbar, the icon set for this button only: Fnd_Tlbr_IconsClassic,</td></tr>
 <tr><td><code>Result</code></td><td></td><td>out</td><td>Nothing</td></tr>
 </tbody>
 </table>
@@ -425,7 +449,7 @@
 
 <section class="method" id="Fnd_Tlbr_Object_Draw">
 <h2><a href="#Fnd_Tlbr_Object_Draw">Fnd_Tlbr_Object_Draw</a></h2>
-<p class="syntax"><code>Fnd_Tlbr_Object_Draw (object number; variation; left offset; top offset)</code></p>
+<p class="syntax"><code>Fnd_Tlbr_Object_Draw (object number; variation; left offset; top offset{; width; height})</code></p>
 <p>Draws a toolbar object in the specified position. Doesn't actually do any drawing. It just moves a picture button into the right location and makes it visible.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
@@ -434,6 +458,8 @@
 <tr><td><code>variation</code></td><td>Text</td><td>in</td><td>The object's variation</td></tr>
 <tr><td><code>leftOffset</code></td><td>Longint</td><td>in</td><td>The left offset</td></tr>
 <tr><td><code>topOffset</code></td><td>Longint</td><td>in</td><td>The top offset</td></tr>
+<tr><td><code>newWidth</code></td><td>Integer</td><td>in</td><td>The width, for a native button (optional)</td></tr>
+<tr><td><code>newHeight</code></td><td>Integer</td><td>in</td><td>The height, for a native button (optional)</td></tr>
 </tbody>
 </table>
 </section>
@@ -523,7 +549,7 @@
 <h2><a href="#Fnd_Tlbr_Style">Fnd_Tlbr_Style</a></h2>
 <p class="syntax"><code>Fnd_Tlbr_Style ({style name}) --&gt; Text</code></p>
 <p>Sets and gets the toolbar style name.</p>
-<p>Can be: &quot;Large&quot; &quot;Prefs&quot; &quot;Small1&quot; &quot;Small2&quot;</p>
+<p>Can be (use the constants rather than the strings): Fnd_Tlbr_StyleLarge (&quot;Large&quot;) Fnd_Tlbr_StylePrefs (&quot;Prefs&quot;) Fnd_Tlbr_StyleSmall1 (&quot;Small1&quot;) Fnd_Tlbr_StyleSmall2 (&quot;Small2&quot;)</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
 <tbody>

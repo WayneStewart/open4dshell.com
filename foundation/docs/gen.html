@@ -282,7 +282,7 @@ Fnd_Gen_BugAlert(Current method name; &quot;Lookup failed.&quot;; {columns: [$mo
 <h2><a href="#Fnd_Gen_CanCallHostMethod">Fnd_Gen_CanCallHostMethod</a></h2>
 <p class="syntax"><code>Fnd_Gen_CanCallHostMethod --&gt; Boolean</code></p>
 <p>True when EXECUTE METHOD, called from the component, will actually reach the named host method: the method exists and carries &quot;Shared by components and host database&quot;. One that exists unshared raises -10508 when called.</p>
-<p>Not thread safe, because METHOD Get attribute is not - probe once and cache the answer rather than asking per call.</p>
+<p>Slow from a preemptive process, which has to ask a cooperative one - probe once and cache the answer rather than asking per call.</p>
 <p>The name must be literal. METHOD GET NAMES honours the @ wildcard, so a name containing one answers for whatever it happens to match.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
@@ -368,6 +368,7 @@ Fnd_Gen_BugAlert(Current method name; &quot;Lookup failed.&quot;; {columns: [$mo
 <p>We recommend that if a component doesn't recognize a request it should return the text &quot;Fnd_LabelNotRecognized&quot;.  This routine will return this response as &quot;Component Did Not Recognize Request&quot;.</p>
 <p>These values will not be localized so the calling method can test for them.</p>
 <p>&quot;Foundation&quot; is accepted as another name for &quot;Fnd&quot;, Foundation as a whole: see the Fnd_Info method.</p>
+<p>In a preemptive process, the component's _Info method must be thread-safe too, or &quot;Component Did Not Respond&quot; will be returned.</p>
 <table class="params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
 <tbody>

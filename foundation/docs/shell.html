@@ -114,6 +114,7 @@
 		<li><a href="#Fnd_Shell_SelectTable">Fnd_Shell_SelectTable</a></li>
 		<li><a href="#Fnd_Shell_Show4DSplashScreen">Fnd_Shell_Show4DSplashScreen</a></li>
 		<li><a href="#Fnd_Shell_ShowAll">Fnd_Shell_ShowAll</a></li>
+		<li><a href="#Fnd_Shell_ShutdownLogEnable">Fnd_Shell_ShutdownLogEnable</a></li>
 		<li><a href="#Fnd_Shell_Sort">Fnd_Shell_Sort</a></li>
 		<li><a href="#Fnd_Shell_SpecialFunctions">Fnd_Shell_SpecialFunctions</a></li>
 		<li><a href="#Fnd_Shell_Storage">Fnd_Shell_Storage</a></li>
@@ -126,7 +127,7 @@
 
 <h1>Fnd_Shell</h1>
 
-<p>29 shared methods.</p>
+<p>30 shared methods.</p>
 
 <ul class="jump">
 <li><a href="#Fnd_Shell_Administration">Fnd_Shell_Administration</a></li>
@@ -154,6 +155,7 @@
 <li><a href="#Fnd_Shell_SelectTable">Fnd_Shell_SelectTable</a></li>
 <li><a href="#Fnd_Shell_Show4DSplashScreen">Fnd_Shell_Show4DSplashScreen</a></li>
 <li><a href="#Fnd_Shell_ShowAll">Fnd_Shell_ShowAll</a></li>
+<li><a href="#Fnd_Shell_ShutdownLogEnable">Fnd_Shell_ShutdownLogEnable</a></li>
 <li><a href="#Fnd_Shell_Sort">Fnd_Shell_Sort</a></li>
 <li><a href="#Fnd_Shell_SpecialFunctions">Fnd_Shell_SpecialFunctions</a></li>
 <li><a href="#Fnd_Shell_Storage">Fnd_Shell_Storage</a></li>
@@ -263,6 +265,7 @@ Fnd_Shell_CommandWrapper($command; New collection($a; $b))  --&gt;  a collection
 <h2><a href="#Fnd_Shell_Installer">Fnd_Shell_Installer</a></h2>
 <p class="syntax"><code>Fnd_Shell_Installer</code></p>
 <p>Run this in your own database to install the methods, tables and forms Foundation needs. It lists what is missing and adds it all if you choose Install. A form is copied only if your Forms folder has none of that name, together with the pictures it uses that your Resources folder lacks. It also lists Foundation tables from an earlier version that need a primary key or journaling, and upgrades them; only this method offers an upgrade on its own. It is opened automatically the first time Foundation needs something that is missing, and then lists any upgrades and missing forms too; a missing form alone never opens it. Forms and pictures already in your database that differ from Foundation's are listed for information, marked superseded or edited; Install never changes them, and they alone never open the installer. When nothing is missing, it still opens the page, which says so and lists what has changed in this release, with a Close button.</p>
+<p>The page also shows the modern toolbar's icon sets, a tab of examples for each in light and dark mode and in each button style, with a box for each below it: the sets ticked are copied into your Resources folder when the page closes, which also brings an installed set up to date.</p>
 <p>It runs in a process of its own, one at a time; the call returns at once.</p>
 <p class="noparams">No parameters.</p>
 </section>
@@ -422,6 +425,19 @@ Fnd_Shell_CommandWrapper($command; New collection($a; $b))  --&gt;  a collection
 <p class="syntax"><code>Fnd_Shell_ShowAll</code></p>
 <p>Called from the Show All menu bar item or toolbar item.</p>
 <p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Shell_ShutdownLogEnable">
+<h2><a href="#Fnd_Shell_ShutdownLogEnable">Fnd_Shell_ShutdownLogEnable</a></h2>
+<p class="syntax"><code>Fnd_Shell_ShutdownLogEnable ({enable?}) --&gt; Boolean</code></p>
+<p>Turns the shutdown log on or off and returns whether it is on. It is off until turned on. When on, each attempt to quit writes &quot;Fnd_Shell Shutdown (&lt;date and time&gt;).txt&quot; to the host's Logs folder, naming what a stalled quit waits for. Call it once at startup, for example in Fnd_Hook_Shell_Startup.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>enable</code></td><td>Boolean</td><td>in</td><td>Turn the shutdown log on? (optional)</td></tr>
+<tr><td><code>Result</code></td><td>Boolean</td><td>out</td><td>True if the shutdown log is on</td></tr>
+</tbody>
+</table>
 </section>
 
 <section class="method" id="Fnd_Shell_Sort">

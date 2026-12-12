@@ -80,7 +80,7 @@
 <li>A header saying when Foundation calls it and what it is for.</li>
 <li>In some hooks, lines Foundation owns that set variables for your code. The Find, Sort and Query Editor hooks set <code>$option_b</code> (True if Option, or Alt on Windows, was held down when the command was chosen), <code>$currentTable_ptr</code> and <code>$doAction_b</code>; the Modify Records hook sets <code>$currentTable_ptr</code> and <code>$doAction_b</code>.</li>
 <li>Example code, commented out.</li>
-<li>Your code, between <code>//MARK:- Your code</code> and <code>//MARK:- End of your code</code>.</li>
+<li>Your code, between <code>//MARK:- Your code</code> and <code>//MARK:- End of your code</code>, on the blank lines between the two rows of arrows (<code>//▼▼▼…</code> and <code>//▲▲▲…</code>) that mark the gap. Leave the arrows in place.</li>
 <li>In some hooks, what Foundation does after your code: display its dialog, or 4D's editor when <code>$option_b</code> is True. It runs only while <code>$doAction_b</code> is True, so set it to False in your code to do something else instead, such as show your own dialog.</li>
 </ol>
 <p>Write only between the markers. Foundation may update everything else in a later release; see &quot;When Foundation updates a hook&quot; below.</p>
@@ -160,10 +160,10 @@
 <ul>
 <li><strong>Keep My Version</strong>: leave it as it is. You are not asked again until its template changes.</li>
 <li><strong>Update</strong>: write the right-hand side when you click OK.</li>
-<li><strong>Update and Edit</strong>: write it at once and open it in the Method Editor, so you can check it. Cancel does not undo this.</li>
+<li><strong>Merge by Hand</strong>: write Foundation's new version at once and open it beside a temporary copy of your old code, so you can move your lines between the arrows yourself. Close both windows when you are done; the temporary copy is deleted. Cancel does not undo this.</li>
 </ul></li>
 </ul>
-<p>If you had changed Foundation's own lines, the proposal holds your whole method between the markers, commented out, and Update is unavailable: move your code by hand. Every method is backed up before it is written, in the Foundation Backups folder of your database, for 30 days. <code>Fnd_Dev_HookReview</code> reopens the window.</p>
+<p>If you had changed Foundation's own lines, the proposal holds your whole method between the markers, commented out, and Update is unavailable: use Merge by Hand. Every method is backed up before it is written, in the Foundation Backups folder of your database, for 30 days. <code>Fnd_Dev_HookReview</code> reopens the window.</p>
 <ul>
 <li><strong>A hook whose parameters no longer match</strong> what Foundation passes is reported at startup, not rewritten; update its <code>#DECLARE</code> yourself. <code>Release/UPGRADING.md</code> lists every such change by release.</li>
 </ul>

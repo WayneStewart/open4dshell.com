@@ -92,10 +92,13 @@
 		<li><a href="#Fnd_Dev_CompilerCheck">Fnd_Dev_CompilerCheck</a></li>
 		<li><a href="#Fnd_Dev_ConvertOnValidate">Fnd_Dev_ConvertOnValidate</a></li>
 		<li><a href="#Fnd_Dev_HookReview">Fnd_Dev_HookReview</a></li>
+		<li><a href="#Fnd_Dev_Macro">Fnd_Dev_Macro</a></li>
 		<li><a href="#Fnd_Dev_ResizeDesignWindows">Fnd_Dev_ResizeDesignWindows</a></li>
 		<li><a href="#Fnd_Dev_SanityCheck">Fnd_Dev_SanityCheck</a></li>
 		<li><a href="#Fnd_Dev_SchedStart">Fnd_Dev_SchedStart</a></li>
 		<li><a href="#Fnd_Dev_SchedStop">Fnd_Dev_SchedStop</a></li>
+		<li><a href="#Fnd_Dev_ToolbarIcons">Fnd_Dev_ToolbarIcons</a></li>
+		<li><a href="#Fnd_Dev_ToolbarMode">Fnd_Dev_ToolbarMode</a></li>
 		<li><a href="#Fnd_Dev_WriteClassDocumentation">Fnd_Dev_WriteClassDocumentation</a></li>
 		<li><a href="#Fnd_Dev_WriteDocumentation">Fnd_Dev_WriteDocumentation</a></li>
 	</ul>
@@ -106,16 +109,19 @@
 
 <h1>Fnd_Dev</h1>
 
-<p>9 shared methods.</p>
+<p>12 shared methods.</p>
 
 <ul class="jump">
 <li><a href="#Fnd_Dev_CompilerCheck">Fnd_Dev_CompilerCheck</a></li>
 <li><a href="#Fnd_Dev_ConvertOnValidate">Fnd_Dev_ConvertOnValidate</a></li>
 <li><a href="#Fnd_Dev_HookReview">Fnd_Dev_HookReview</a></li>
+<li><a href="#Fnd_Dev_Macro">Fnd_Dev_Macro</a></li>
 <li><a href="#Fnd_Dev_ResizeDesignWindows">Fnd_Dev_ResizeDesignWindows</a></li>
 <li><a href="#Fnd_Dev_SanityCheck">Fnd_Dev_SanityCheck</a></li>
 <li><a href="#Fnd_Dev_SchedStart">Fnd_Dev_SchedStart</a></li>
 <li><a href="#Fnd_Dev_SchedStop">Fnd_Dev_SchedStop</a></li>
+<li><a href="#Fnd_Dev_ToolbarIcons">Fnd_Dev_ToolbarIcons</a></li>
+<li><a href="#Fnd_Dev_ToolbarMode">Fnd_Dev_ToolbarMode</a></li>
 <li><a href="#Fnd_Dev_WriteClassDocumentation">Fnd_Dev_WriteClassDocumentation</a></li>
 <li><a href="#Fnd_Dev_WriteDocumentation">Fnd_Dev_WriteDocumentation</a></li>
 </ul>
@@ -149,6 +155,18 @@
 <p>Opens the hook review window, as the installer does after an upgrade, so you can review your hook methods again without restarting. Lists every hook method holding your own code that Foundation would change, except those you chose Keep My Version for in this release. Shows an alert when there is none. Run it interpreted: in a compiled host nothing opens.</p>
 <pre><code>Fnd_Dev_HookReview</code></pre>
 <p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Dev_Macro">
+<h2><a href="#Fnd_Dev_Macro">Fnd_Dev_Macro</a></h2>
+<p class="syntax"><code>Fnd_Dev_Macro ($request_t : Text)</code></p>
+<p>Called from a code-editor macro's &lt;method&gt; tag with &quot;MacroName|MethodName|OSUser|MethodPath&quot; and inserts that macro's text at the caret, replacing any selection. {name}, {user} and {date} (YYYY-MM-DD) are filled in. The macro name &quot;Auto&quot; picks the header from the method path: project method, class, form method or object method; any other kind of method gets nothing. An unknown macro name beeps.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>request</code></td><td>Text</td><td>in</td><td>&quot;MacroName | MethodName | OSUser | MethodPath&quot;</td></tr>
+</tbody>
+</table>
 </section>
 
 <section class="method" id="Fnd_Dev_ResizeDesignWindows">
@@ -190,6 +208,39 @@ $result_o.counts.error, .warning, .note; $result_o.findings[0].message</code></p
 <p class="syntax"><code>Fnd_Dev_SchedStop</code></p>
 <p>Asks the watcher started by Fnd_Dev_SchedStart to stop. It exits on its next 5 second tick. Calling this with no watcher running does nothing.</p>
 <p class="noparams">No parameters.</p>
+</section>
+
+<section class="method" id="Fnd_Dev_ToolbarIcons">
+<h2><a href="#Fnd_Dev_ToolbarIcons">Fnd_Dev_ToolbarIcons</a></h2>
+<p class="syntax"><code>Fnd_Dev_ToolbarIcons ({set{; names}}) --&gt; Integer</code></p>
+<p>Copies one of Foundation's toolbar icon sets into your database's Resources folder, at Resources/Foundation/Toolbar/&lt;set&gt;/, where the modern toolbar finds it. 4D then picks the sharp and dark-mode pictures itself, which it cannot do for the copy inside Foundation. Files already there are replaced; the set's licence comes too.</p>
+<p>The installer offers the sets when it runs; this does the same at any other time.</p>
+<p>Pass a collection of icon names to copy only those, every size and variant of each. A name may be given as &quot;Fess&quot;, &quot;Fnd_Bttn_Fess&quot; or &quot;Fnd_Bttn_24_Fess&quot;.</p>
+<p>Pictures of your own in the alternative picture folder are not touched, and still take precedence.</p>
+<p>To use it, run it from the Execute dialog while developing, for example Fnd_Dev_ToolbarIcons(&quot;Lucide&quot;; New collection(&quot;GreenPlus&quot;; &quot;RedX&quot;))</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>set</code></td><td>Text</td><td>in</td><td>Fnd_Tlbr_IconsLucide, Fnd_Tlbr_IconsPhosphor or Fnd_Tlbr_IconsClassic (optional,</td></tr>
+<tr><td><code>names</code></td><td>Collection</td><td>in</td><td>The icons to copy (optional, default all)</td></tr>
+<tr><td><code>Result</code></td><td>Integer</td><td>out</td><td>The number of picture files copied</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="method" id="Fnd_Dev_ToolbarMode">
+<h2><a href="#Fnd_Dev_ToolbarMode">Fnd_Dev_ToolbarMode</a></h2>
+<p class="syntax"><code>Fnd_Dev_ToolbarMode (mode)</code></p>
+<p>Switches the database between the classic and the modern toolbar, by replacing the form Fnd_Tlbr_Toolbar with a copy of Fnd_Tlbr_ToolbarClassic or Fnd_Tlbr_ToolbarModern. The forms that inherit Fnd_Tlbr_Toolbar need no change.</p>
+<p>If Fnd_Tlbr_Toolbar differs from the stored form of its own kind, you are asked whether to save your changes into that stored form first or discard them. Asking for the mode you already have replaces Fnd_Tlbr_Toolbar with a fresh copy, so an experiment can be undone.</p>
+<p>Windows already open keep their toolbar until they are closed and opened again.</p>
+<p>Run it from the Execute Method dialog, interpreted, with the sources on disk. Fnd_Shell_Installer installs the two stored forms.</p>
+<table class="params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Direction</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>mode</code></td><td>Text</td><td>in</td><td>&quot;classic&quot; or &quot;modern&quot;</td></tr>
+</tbody>
+</table>
 </section>
 
 <section class="method" id="Fnd_Dev_WriteClassDocumentation">

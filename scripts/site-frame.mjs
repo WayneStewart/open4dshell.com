@@ -67,6 +67,12 @@ ${body}
 // Sidebar boxes common to the generated pages outside the Developer Reference.
 export const newsBox = `\t<section class="box">
 \t\t<h2>News</h2>
+\t\t<p><time datetime="2026-12-12">12 Dec 2026</time>: Foundation
+\t\t6.1.0-beta.1, the first beta of 6.1: a modern toolbar with three icon
+\t\tsets, a restyled View Options where users choose the toolbar's look, Fit
+\t\tColumn Widths in lists, and much more of Foundation usable in preemptive
+\t\tprocesses.
+\t\t<a href="/guide/upgrading.html#610-beta1-beta-december-2026">What changed</a>.</p>
 \t\t<p><time datetime="2026-12-01">1 Dec 2026</time>: Foundation
 \t\t6.0.0, the first full release of Foundation 6, now public: included lists
 \t\tof child records on input forms, and hooks that hold your own code are
@@ -77,10 +83,6 @@ export const newsBox = `\t<section class="box">
 \t\ttheir commands, list counts take thousands separators, and a missing input
 \t\tform is reported instead of raising a 4D error.
 \t\t<a href="/guide/upgrading.html#600-rc1-release-candidate-27-november-2026">What changed</a>.</p>
-\t\t<p><time datetime="2026-11-22">22 Nov 2026</time>: Foundation
-\t\t6.0.0-beta.4, the last beta: the installer now supplies the forms and
-\t\tpictures a database needs, and upgrades older Foundation tables.
-\t\t<a href="/guide/upgrading.html#600-beta4-private-beta-22-november-2026">What changed</a>.</p>
 \t</section>`;
 
 export const supportBox = `\t<section class="box">

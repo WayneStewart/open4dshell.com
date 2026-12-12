@@ -101,7 +101,7 @@ End case</code></pre>
 <p><code>Fnd_Dev_ConvertOnValidate</code> does the move with you. Run it from the Execute Method dialog, interpreted. It finds each form method, object method and project method that handles <code>On Validate</code> without calling the hook, and steps through them one at a time. For each it shows the method as it is and, ready to edit, the hook and the method as they would be afterwards. Nothing is written until you choose Apply; the first Apply asks whether Foundation may change your database, and the originals are saved in <code>Resources/Foundation/OnValidate-Backups</code>.</p>
 <p>Read each proposal. Code under <code>On Validate</code> is often short, but it can depend on variables set elsewhere in the form method, and only you know whether it still makes sense in a method called from outside the form.</p>
 <h2 id="2-showing-a-form-with-dialog">2. Showing a form with DIALOG</h2>
-<p>A form opened by <code>MODIFY RECORD</code> has no <code>Form</code> object (chapter 6, section 2). Shown with <code>DIALOG</code> it has one, and so can use everything in 4D that is built on <code>Form</code>: bound expressions, form classes, data passed in and read back.</p>
+<p>A form opened by <code>MODIFY RECORD</code> has no <code>Form</code> object. Shown with <code>DIALOG</code> it has one, and so can use everything in 4D that is built on <code>Form</code>: bound expressions, form classes, data passed in and read back.</p>
 <p>Nothing opens this way until you turn it on. <code>Fnd_IO_UseDialog</code> does that at three levels:</p>
 <pre><code>Fnd_IO_UseDialog(True)                        // every input form in the database
 Fnd_IO_UseDialog(-&gt;[Contacts]; True)          // every input form of one table
